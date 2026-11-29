@@ -1,0 +1,10 @@
+/*
+ * A device-tree node for fuart, used by the second QEMU test run.
+ * run-qemu-test.sh adds it to the end of QEMU's own device tree.
+ */
+/ {                                            /* the root of the device tree */
+	fuart_demo: fuart-demo {               /* a node named "fuart-demo", with the label fuart_demo */
+		compatible = "example,fuart";  /* matches fuart_of_match in fuart.c, so fuart_probe() runs for it */
+		current-speed = <9600>;        /* start-up baud rate, read by device_property_read_u32() in probe */
+	};                                     /* end of the node */
+};                                             /* end of the root */

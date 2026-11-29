@@ -234,8 +234,10 @@ to write. They need only Python 3, with no extra packages.
 
 Every diagram ends with a short glossary of the terms it uses. The
 glossaries cover these cheat sheets, the diagrams in
-[`../images/`](../images/) and those in
-[`../redfish-i2c-sensor/images/`](../redfish-i2c-sensor/images/). All of the
+[`../images/`](../images/), those in
+[`../redfish-i2c-sensor/images/`](../redfish-i2c-sensor/images/) and the two
+in [`../how-to-create-fuart/images/`](../how-to-create-fuart/images/) (drawn
+by that guide's own `diagrams/fuart_diagrams.py`). All of the
 definitions are in one place, the `G` table in `src/glossary.py`, keyed by
 the SVG's file name.
 

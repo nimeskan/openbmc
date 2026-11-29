@@ -1,0 +1,81 @@
+#!/bin/busybox sh
+# The first program the test kernel runs (PID 1). It loads fuart, uses it,
+# prints everything, then powers the virtual machine off.
+# "fuart_test=dt" on the kernel command line selects the device-tree run.
+
+/bin/busybox --install -s /bin                       # create ls, cat, insmod ... as links to busybox
+export PATH=/bin                                     # find them
+mount -t proc proc /proc                             # /proc: processes, /proc/devices, /proc/device-tree
+mount -t sysfs sysfs /sys                            # /sys: devices, drivers, classes
+mount -t devtmpfs devtmpfs /dev                      # /dev: device files made by the kernel
+
+run() { echo "\$ $*"; eval "$*"; }                   # print a command, then run it
+section() { echo; echo "### $*"; }                   # print a heading
+
+mode=plain                                           # default: fake devices only
+grep -q fuart_test=dt /proc/cmdline && mode=dt       # device-tree run?
+echo "===== fuart test: Linux $(uname -r) on $(uname -m), $mode run ====="
+
+if [ "$mode" = plain ]; then
+	section "1. Load the module, asking for 4 fake devices"
+	run "insmod /fuart.ko fake_count=4"
+	run "dmesg | grep fuart"
+
+	section "2. Created once, shared by all instances"
+	run "grep fuart /proc/devices"
+	run "ls -d /sys/class/fuart"
+	run "ls /sys/bus/platform/drivers/fuart"
+	run "cat /sys/module/fuart/parameters/fake_count"
+
+	section "3. Created per instance"
+	run "ls -l /dev/fuart*"
+	run "ls /sys/class/fuart"
+	run "cat /sys/class/fuart/fuart3/dev"
+	run "readlink -f /sys/class/fuart/fuart3"
+
+	section "4. Using fuart3 only"
+	run "fuartctl /dev/fuart3 info"
+	run "fuartctl /dev/fuart3 set 9600 8N1 loop"
+	run "fuartctl /dev/fuart3 send 'hello from fuart3'"
+	run "fuartctl /dev/fuart2 recv 300"
+	run "fuartctl /dev/fuart3 recv 1000"
+	run "fuartctl /dev/fuart3 stats"
+	run "fuartctl /dev/fuart0 info"
+	run "fuartctl /dev/fuart3 set 9600 7X1; echo exit code \$?"
+
+	section "5. Full self-test on fuart3"
+	run "fuartctl /dev/fuart3 test"
+
+	section "6. The module can't be unloaded while a file is open"
+	run "exec 3</dev/fuart1"                     # this shell opens /dev/fuart1 as file descriptor 3, and keeps it open
+	run "cat /sys/module/fuart/refcnt"
+	run "rmmod fuart; echo exit code \$?"
+	run "exec 3<&-"                              # close file descriptor 3
+	run "cat /sys/module/fuart/refcnt"
+	run "rmmod fuart; echo exit code \$?"
+	run "ls /dev/fuart* /sys/class/fuart 2>&1"
+else
+	section "1. The device-tree node, before the module is loaded"
+	run "ls /proc/device-tree/fuart-demo"
+	run "cat /proc/device-tree/fuart-demo/compatible; echo"
+	run "hexdump -C /proc/device-tree/fuart-demo/current-speed"
+	run "ls /sys/bus/platform/devices | grep fuart"
+	run "cat /sys/bus/platform/devices/fuart-demo/modalias"
+
+	section "2. Load the module, also asking for 4 fake devices"
+	run "insmod /fuart.ko fake_count=4"
+	run "dmesg | grep fuart"
+	run "ls -l /dev/fuart*"
+	run "for n in 0 1 2 3 4; do echo \"fuart\$n is platform device \$(basename \$(readlink -f /sys/class/fuart/fuart\$n/device))\"; done"
+	run "fuartctl /dev/fuart0 info"
+	run "fuartctl /dev/fuart4 info"
+	run "fuartctl /dev/fuart0 test"
+	run "rmmod fuart; echo exit code \$?"
+fi
+
+section "Kernel warnings (lockdep, sleeping with a spinlock held, timer misuse)"
+run "dmesg | grep -E 'WARNING:|BUG:|circular locking|inconsistent lock|sleeping function|ODEBUG' || echo none"
+run "cat /proc/sys/kernel/tainted"
+echo
+echo "===== end of fuart test ====="
+poweroff -f                                          # end the virtual machine

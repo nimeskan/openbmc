@@ -63,6 +63,13 @@ what each one is for, and what you can leave for later.
   (Rust) wire USR3 to identify and USR0 to "BMC booted", live, with a small
   stand-in program for the missing kernel LED driver.
 
+* **Want to see how a driver, its `/dev` file and its ioctls are made?**
+  [`how-to-create-fuart/`](how-to-create-fuart/README.md) builds "fuart", a
+  fake UART driver, at every level: kernel module, `/dev/fuartN` files, its
+  own ioctls and a command-line tool. It's tested in QEMU on Linux 6.18 for
+  ARM and on Ubuntu's kernels, and it shows where register addresses,
+  interrupts and the device tree come in for real hardware.
+
 * **Want to write your own C program for the board?**
   [`cross-compile-a-gpio-program.md`](cross-compile-a-gpio-program.md) builds
   a GPIO blink program on Ubuntu two ways (with `<linux/gpio.h>` directly, and

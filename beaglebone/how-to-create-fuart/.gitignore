@@ -1,0 +1,11 @@
+# files made by "make" in this folder
+*.o
+*.ko
+*.mod
+*.mod.c
+.*.cmd
+.module-common.o
+modules.order
+Module.symvers
+fuartctl
+diagrams/__pycache__/

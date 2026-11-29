@@ -1,0 +1,74 @@
+CPU0: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+/cpus/cpu@0 missing clock-frequency property
+/cpus/cpu@1 missing clock-frequency property
+CPU1: Spectre v2: firmware did not set auxiliary control register IBE bit, system vulnerable
+===== fuart test: Linux 6.18.0 on armv7l, dt run =====
+
+### 1. The device-tree node, before the module is loaded
+$ ls /proc/device-tree/fuart-demo
+compatible     current-speed  name
+$ cat /proc/device-tree/fuart-demo/compatible; echo
+example,fuart
+$ hexdump -C /proc/device-tree/fuart-demo/current-speed
+00000000  00 00 25 80                                       |..%.|
+00000004
+$ ls /sys/bus/platform/devices | grep fuart
+fuart-demo
+$ cat /sys/bus/platform/devices/fuart-demo/modalias
+of:Nfuart-demoT(null)Cexample,fuart
+
+### 2. Load the module, also asking for 4 fake devices
+$ insmod /fuart.ko fake_count=4
+$ dmesg | grep fuart
+Kernel command line: console=ttyAMA0 quiet fuart_test=dt
+Unknown kernel command line parameters "fuart_test=dt", will be passed to user space.
+    fuart_test=dt
+fuart: loading out-of-tree module taints kernel.
+fuart fuart-demo: fuart0 ready, 9600 baud
+fuart fuart.0: fuart1 ready, 115200 baud
+fuart fuart.1: fuart2 ready, 115200 baud
+fuart fuart.2: fuart3 ready, 115200 baud
+fuart fuart.3: fuart4 ready, 115200 baud
+$ ls -l /dev/fuart*
+crw-------    1 0        0         254,   0 Jan  1 00:00 /dev/fuart0
+crw-------    1 0        0         254,   1 Jan  1 00:00 /dev/fuart1
+crw-------    1 0        0         254,   2 Jan  1 00:00 /dev/fuart2
+crw-------    1 0        0         254,   3 Jan  1 00:00 /dev/fuart3
+crw-------    1 0        0         254,   4 Jan  1 00:00 /dev/fuart4
+$ for n in 0 1 2 3 4; do echo "fuart$n is platform device $(basename $(readlink -f /sys/class/fuart/fuart$n/device))"; done
+fuart0 is platform device fuart-demo
+fuart1 is platform device fuart.0
+fuart2 is platform device fuart.1
+fuart3 is platform device fuart.2
+fuart4 is platform device fuart.3
+$ fuartctl /dev/fuart0 info
+/dev/fuart0: 9600 baud, 8N1, loopback on
+$ fuartctl /dev/fuart4 info
+/dev/fuart4: 115200 baud, 8N1, loopback on
+$ fuartctl /dev/fuart0 test
+PASS  GET_CONFIG returns the settings
+PASS  SET_CONFIG 9600 8N1 loopback is accepted
+PASS  FLUSH is accepted
+PASS  write() takes 200 bytes (they fit in the 256-byte TX FIFO)
+PASS  the 200 bytes come back unchanged through the loopback
+      took 210 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
+PASS  the transfer is paced by the baud rate, not instant
+PASS  SET_CONFIG with baud 1 is rejected with EINVAL
+PASS  SET_CONFIG with an unknown flag bit is rejected with EINVAL
+PASS  an unknown ioctl number gives ENOTTY
+PASS  O_NONBLOCK read on an empty RX FIFO gives EAGAIN
+PASS  with loopback off, sent bytes do not come back
+      overruns went from 0 to 256
+PASS  256 bytes sent into a full RX FIFO are counted as overruns
+/dev/fuart0: 0 failure(s)
+$ rmmod fuart; echo exit code $?
+exit code 0
+
+### Kernel warnings (lockdep, sleeping with a spinlock held, timer misuse)
+$ dmesg | grep -E 'WARNING:|BUG:|circular locking|inconsistent lock|sleeping function|ODEBUG' || echo none
+none
+$ cat /proc/sys/kernel/tainted
+4096
+
+===== end of fuart test =====
+reboot: Power down

@@ -246,6 +246,35 @@ G = {
     ('3.3 V logic', 'the pins\' signal level; 5 V signals can damage the AM335x'),
     ('cape EEPROM', 'ID memory chip on BeagleBone add-on boards ("capes"), at 0x54–0x57'),
 ],
+# ---------------------------------------------------------------- fuart guide
+'fuart-instances.svg': [
+    ('instance', 'one fuart device (fuart0, fuart1 ...): the same driver code, with its own struct fuart in memory'),
+    ('major / minor number', 'the two numbers in a device file. Major 254 = "the fuart driver" (given out at load time); minor 3 = "instance 3"'),
+    ('cdev', 'the kernel object that ties a major:minor number to a driver\'s file operations; registered with cdev_add()'),
+    ('file_operations (fops)', 'the driver\'s table of functions the kernel calls for open, read, write, poll and ioctl'),
+    ('container_of', 'gets the address of a whole struct from the address of one of its fields (the cdev or the timer inside struct fuart)'),
+    ('private_data', 'a pointer the kernel keeps with each open file for the driver to use; fuart stores the instance\'s struct fuart there'),
+    ('probe / remove', 'driver functions the kernel calls when a matching device appears / goes away; probe sets up one instance'),
+    ('platform device', 'a device the kernel knows about without a bus to discover it: from the device tree, or created by code (fuart.0 ...)'),
+    ('devtmpfs', 'the kernel\'s own file system on /dev: device files appear in it as soon as a driver calls device_create()'),
+    ('IDA', 'a small kernel helper that hands out the lowest free number (fuart_ida gives 0, 1, 2 ...)'),
+    ('timer wheel', 'the kernel\'s list of pending timers, checked every tick; it never fires a timer early, so "next tick" means 1-2 ticks'),
+    ('devm_kzalloc', 'allocate zeroed memory that is freed automatically when the device goes away'),
+],
+'fuart-real-hardware.svg': [
+    ('register', 'a memory address inside a chip; reading or writing it reads status or controls the chip'),
+    ('reg (device tree)', 'the address and size of a chip\'s registers, as seen by the CPU (after the parent\'s ranges are applied)'),
+    ('ioremap / readl / writel', 'map the physical register address into kernel memory, then read or write 32-bit registers through it'),
+    ('interrupt (IRQ)', 'a signal from a chip that makes the CPU stop and run a driver\'s handler'),
+    ('interrupt controller (INTC)', 'the block that collects all chips\' interrupt lines and signals the CPU; the AM335x\'s is the INTC'),
+    ('IRQ number', 'Linux\'s own number for an interrupt; not the same as the hardware line number 72 in the device tree'),
+    ('hard IRQ / softirq', 'interrupt handlers run as hard IRQs; timers run as softirqs. Neither may sleep, so they use spinlocks'),
+    ('spin_lock_irqsave / _bh', 'take a spinlock and also block interrupts (irqsave) or softirqs (bh) on this CPU, so the handler can\'t deadlock on it'),
+    ('alias', 'a device-tree name like serial0 = &uart0 that gives a device a fixed number'),
+    ('pinctrl / pad mux', 'chooses which function a pin has (UART, GPIO ...); see the turn-on-LED guide'),
+    ('pm_runtime', 'kernel power management that turns a hardware block\'s clock on only while it is used'),
+    ('8250', 'the classic PC UART design; the AM335x UARTs are 8250-compatible, so Linux drives them with 8250_omap.c'),
+],
 }
 
 

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1088" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>fuart: from simulated to real hardware</title>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect width="1500" height="1088" fill="#ffffff"/>
+  <text x="40" y="44" font-size="26" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">From simulated to real hardware</text>
+  <text x="40" y="70" font-size="14" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">Where the register address, the interrupt and the device tree come in. Left: fuart as built in this guide. Right: a real UART, the AM335x UART0 on the BeagleBone.</text>
+  <rect x="40" y="88" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="66" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">our driver code</text>
+  <rect x="195.0" y="88" width="18" height="14" rx="3" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="221.0" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">Linux kernel</text>
+  <rect x="330.2" y="88" width="18" height="14" rx="3" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="356.2" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">device tree</text>
+  <rect x="458.79999999999995" y="88" width="18" height="14" rx="3" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="484.79999999999995" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">hardware</text>
+  <rect x="567.5999999999999" y="88" width="18" height="14" rx="3" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="593.5999999999999" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">RAM</text>
+  <text x="300" y="140" font-size="17" font-weight="bold" fill="#1c5e2e" text-anchor="middle" xml:space="preserve">fuart (this guide)</text>
+  <text x="1040" y="140" font-size="17" font-weight="bold" fill="#4b1d7a" text-anchor="middle" xml:space="preserve">a real UART: AM335x UART0 (Linux 6.18, 8250_omap.c)</text>
+  <text x="40" y="210.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">What describes it</text>
+  <rect x="210" y="160" width="520" height="90" rx="10" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="222" y="182" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">fake_count=4 (module parameter), or a device-tree node:</text>
+  <text x="222" y="200" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart-demo { compatible = "example,fuart";</tspan></text>
+  <text x="222" y="218" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">             current-speed = &lt;9600&gt;; };</tspan></text>
+  <rect x="770" y="160" width="690" height="90" rx="10" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="782" y="182" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">am33xx-l4.dtsi: target-module@9000 (ranges -&gt; 0x44e09000)</text>
+  <text x="782" y="200" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">uart0: serial@0 { compatible = "ti,am3352-uart";</tspan></text>
+  <text x="782" y="218" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">  reg = &lt;0x0 0x1000&gt;;  interrupts = &lt;72&gt;;</tspan></text>
+  <text x="782" y="236" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">  clock-frequency = &lt;48000000&gt;; dmas = ...; };</tspan></text>
+  <text x="40" y="303.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">Its registers</text>
+  <rect x="210" y="262" width="520" height="72" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="222" y="284" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">None: two 256-byte kfifos in RAM stand in</text>
+  <text x="222" y="302" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">for the chip's transmit and receive FIFOs.</text>
+  <rect x="770" y="262" width="690" height="72" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="782" y="284" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">reg -&gt; a memory resource -&gt; devm_ioremap()  (8250_omap.c:1429)</text>
+  <text x="782" y="302" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">gives a kernel virtual address: base</text>
+  <text x="782" y="320" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">readl(base + UART_LSR) / writel(c, base + UART_TX)</tspan></text>
+  <text x="40" y="387.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">What wakes the driver</text>
+  <rect x="210" y="346" width="520" height="72" rx="10" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="222" y="368" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">A kernel timer, every 1-2 ticks:</text>
+  <text x="222" y="386" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart_hw_tick()</tspan></text>
+  <text x="222" y="404" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">moves bytes TX -&gt; RX at the baud rate.</text>
+  <rect x="770" y="346" width="690" height="72" rx="10" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="782" y="368" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">interrupts = &lt;72&gt; -&gt; platform_get_irq()  (serial_port.c:267) -&gt; IRQ no.</text>
+  <text x="782" y="386" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">devm_request_irq(dev, irq, omap8250_irq, ...)  (:1578)</tspan></text>
+  <text x="782" y="404" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">the handler runs when the chip raises its interrupt line</text>
+  <text x="40" y="462.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">Locking</text>
+  <rect x="210" y="430" width="520" height="54" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="222" y="452" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">timer = softirq: spin_lock() in the timer,</text>
+  <text x="222" y="470" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">spin_lock_bh() in ioctl/discard.</text>
+  <rect x="770" y="430" width="690" height="54" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="782" y="452" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">handler = hard IRQ: spin_lock() in the handler,</text>
+  <text x="782" y="470" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">spin_lock_irqsave() everywhere else.</text>
+  <text x="40" y="537.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">Which number it gets</text>
+  <rect x="210" y="496" width="520" height="72" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="222" y="518" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">lowest free id from fuart_ida:</text>
+  <text x="222" y="536" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">fuart0, fuart1, ... in probe order.</text>
+  <rect x="770" y="496" width="690" height="72" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="782" y="518" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">aliases { serial0 = &amp;uart0; } in am33xx.dtsi -&gt;</text>
+  <text x="782" y="536" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">of_alias_get_id(np, "serial")  (serial_port.c:262)</tspan></text>
+  <text x="782" y="554" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">-&gt; always ttyS0, whatever the probe order</text>
+  <text x="40" y="621.0" font-size="14" font-weight="bold" fill="#333" text-anchor="start" xml:space="preserve">Clocks, pins, power</text>
+  <rect x="210" y="580" width="520" height="72" rx="10" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="222" y="602" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">None needed.</text>
+  <rect x="770" y="580" width="690" height="72" rx="10" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="782" y="602" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">ti,sysc target-module turns the module's clock on;</text>
+  <text x="782" y="620" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">pinctrl sets the pads to UART mode (pad mux, as in the LED guide);</text>
+  <text x="782" y="638" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">pm_runtime turns it off when unused.</text>
+  <text x="40" y="680" font-size="17" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">One received byte on the real UART, start to finish</text>
+  <rect x="40" y="696" width="212" height="100" rx="10" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="52" y="718" font-size="15" font-weight="bold" fill="#333333" text-anchor="start" xml:space="preserve">UART0 chip</text>
+  <text x="52" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">a byte arrives on RX;</text>
+  <text x="52" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">it sets "data ready"</text>
+  <text x="52" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">and raises its IRQ line</text>
+  <rect x="278" y="696" width="212" height="100" rx="10" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="290" y="718" font-size="15" font-weight="bold" fill="#333333" text-anchor="start" xml:space="preserve">interrupt controller</text>
+  <text x="290" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">(INTC on the AM335x)</text>
+  <text x="290" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">line 72 -&gt; tells the</text>
+  <text x="290" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">CPU to stop</text>
+  <line x1="252" y1="746" x2="276" y2="746" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="516" y="696" width="212" height="100" rx="10" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="528" y="718" font-size="15" font-weight="bold" fill="#4b1d7a" text-anchor="start" xml:space="preserve">kernel IRQ code</text>
+  <text x="528" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">saves the CPU state,</text>
+  <text x="528" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">finds the handler</text>
+  <text x="528" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">for that IRQ</text>
+  <line x1="490" y1="746" x2="514" y2="746" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="754" y="696" width="212" height="100" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="766" y="718" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">your handler</text>
+  <text x="766" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">readl status + data,</text>
+  <text x="766" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">put bytes in a kfifo,</text>
+  <text x="766" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">clear the interrupt</text>
+  <line x1="728" y1="746" x2="752" y2="746" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="992" y="696" width="212" height="100" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="1004" y="718" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">wake_up()</text>
+  <text x="1004" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">wakes the reader</text>
+  <text x="1004" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">sleeping on</text>
+  <text x="1004" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">rx_wait</text>
+  <line x1="966" y1="746" x2="990" y2="746" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="1230" y="696" width="212" height="100" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="1242" y="718" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">read() returns</text>
+  <text x="1242" y="738" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kfifo_to_user():</text>
+  <text x="1242" y="755" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">the byte reaches</text>
+  <text x="1242" y="772" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">the program</text>
+  <line x1="1204" y1="746" x2="1228" y2="746" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="824" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-style="italic" xml:space="preserve">fuart replaces the first three boxes with a timer, and the readl() with kfifo_get(). Everything from "your handler" onwards stays the same.</text>
+
+  <g id="glossary" data-orig-h="850">
+  <rect x="20" y="856" width="1460.0" height="218.5" rx="10" fill="#ffffff" stroke="#888" stroke-width="1.5"/>
+  <text x="32" y="878" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#333">Words on this sheet</text>
+  <text x="32.0" y="900" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">register</tspan> — a memory address inside a chip; reading or writing it reads</text>
+  <text x="42.0" y="915.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">status or controls the chip</text>
+  <text x="32.0" y="938.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">reg (device tree)</tspan> — the address and size of a chip's registers, as seen</text>
+  <text x="42.0" y="954.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">by the CPU (after the parent's ranges are applied)</text>
+  <text x="32.0" y="977.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">ioremap / readl / writel</tspan> — map the physical register address into kernel</text>
+  <text x="42.0" y="993.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">memory, then read or write 32-bit registers through it</text>
+  <text x="32.0" y="1016.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">interrupt (IRQ)</tspan> — a signal from a chip that makes the CPU stop and run a</text>
+  <text x="42.0" y="1031.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">driver's handler</text>
+  <text x="524.0" y="900" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">interrupt controller (INTC)</tspan> — the block that collects all chips'</text>
+  <text x="534.0" y="915.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">interrupt lines and signals the CPU; the AM335x's is the INTC</text>
+  <text x="524.0" y="938.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">IRQ number</tspan> — Linux's own number for an interrupt; not the same as the</text>
+  <text x="534.0" y="954.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">hardware line number 72 in the device tree</text>
+  <text x="524.0" y="977.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">hard IRQ / softirq</tspan> — interrupt handlers run as hard IRQs; timers run as</text>
+  <text x="534.0" y="993.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">softirqs. Neither may sleep, so they use spinlocks</text>
+  <text x="524.0" y="1016.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">spin_lock_irqsave / _bh</tspan> — take a spinlock and also block interrupts</text>
+  <text x="534.0" y="1031.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">(irqsave) or softirqs (bh) on this CPU, so the handler can't deadlock on</text>
+  <text x="534.0" y="1047.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">it</text>
+  <text x="1016.0" y="900" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">alias</tspan> — a device-tree name like serial0 = &amp;uart0 that gives a device a</text>
+  <text x="1026.0" y="915.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">fixed number</text>
+  <text x="1016.0" y="938.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">pinctrl / pad mux</tspan> — chooses which function a pin has (UART, GPIO ...);</text>
+  <text x="1026.0" y="954.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">see the turn-on-LED guide</text>
+  <text x="1016.0" y="977.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">pm_runtime</tspan> — kernel power management that turns a hardware block's clock</text>
+  <text x="1026.0" y="993.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">on only while it is used</text>
+  <text x="1016.0" y="1016.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">8250</tspan> — the classic PC UART design; the AM335x UARTs are 8250-compatible,</text>
+  <text x="1026.0" y="1031.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">so Linux drives them with 8250_omap.c</text>
+  </g><!-- /glossary -->
+</svg>

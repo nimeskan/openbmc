@@ -1,0 +1,109 @@
+c[?7l[2J[0mSeaBIOS (version 1.16.3-debian-1.16.3-2)
+
+
+iPXE (https://ipxe.org) 00:03.0 CA00 PCI2.10 PnP PMM+1EFCAE00+1EF0AE00 CA00
+Press Ctrl-B to configure iPXE (PCI 00:03.0)...                                                                               
+
+
+Booting from ROM..c[?7l[2J===== fuart test: Linux 6.8.0-151-generic on x86_64, plain run =====
+
+### 1. Load the module, asking for 4 fake devices
+$ insmod /fuart.ko fake_count=4
+$ dmesg | grep fuart
+[    0.000000] Command line: console=ttyS0 quiet fuart_test=plain
+[    0.078425] Kernel command line: console=ttyS0 quiet fuart_test=plain
+[    0.079761] Unknown kernel command line parameters "fuart_test=plain", will be passed to user space.
+[    2.647205]     fuart_test=plain
+[    2.866499] fuart: loading out-of-tree module taints kernel.
+[    2.866775] fuart: module verification failed: signature and/or required key missing - tainting kernel
+[    2.878213] fuart fuart.0: fuart0 ready, 115200 baud
+[    2.879403] fuart fuart.1: fuart1 ready, 115200 baud
+[    2.880273] fuart fuart.2: fuart2 ready, 115200 baud
+[    2.881135] fuart fuart.3: fuart3 ready, 115200 baud
+
+### 2. Created once, shared by all instances
+$ grep fuart /proc/devices
+241 fuart
+$ ls -d /sys/class/fuart
+/sys/class/fuart
+$ ls /sys/bus/platform/drivers/fuart
+fuart.0  fuart.1  fuart.2  fuart.3  module   uevent
+$ cat /sys/module/fuart/parameters/fake_count
+4
+
+### 3. Created per instance
+$ ls -l /dev/fuart*
+crw-------    1 0        0         241,   0 Nov 29 06:38 /dev/fuart0
+crw-------    1 0        0         241,   1 Nov 29 06:38 /dev/fuart1
+crw-------    1 0        0         241,   2 Nov 29 06:38 /dev/fuart2
+crw-------    1 0        0         241,   3 Nov 29 06:38 /dev/fuart3
+$ ls /sys/class/fuart
+fuart0  fuart1  fuart2  fuart3
+$ cat /sys/class/fuart/fuart3/dev
+241:3
+$ readlink -f /sys/class/fuart/fuart3
+/sys/devices/platform/fuart.3/fuart/fuart3
+
+### 4. Using fuart3 only
+$ fuartctl /dev/fuart3 info
+/dev/fuart3: 115200 baud, 8N1, loopback on
+$ fuartctl /dev/fuart3 set 9600 8N1 loop
+/dev/fuart3: 9600 baud, 8N1, loopback on
+$ fuartctl /dev/fuart3 send 'hello from fuart3'
+sent 17 bytes
+$ fuartctl /dev/fuart2 recv 300
+received 0 bytes: 
+$ fuartctl /dev/fuart3 recv 1000
+received 17 bytes: hello from fuart3
+$ fuartctl /dev/fuart3 stats
+tx_bytes 17
+rx_bytes 17
+overruns 0
+$ fuartctl /dev/fuart0 info
+/dev/fuart0: 115200 baud, 8N1, loopback on
+$ fuartctl /dev/fuart3 set 9600 7X1; echo exit code $?
+FUART_IOC_SET_CONFIG: Invalid argument
+exit code 1
+
+### 5. Full self-test on fuart3
+$ fuartctl /dev/fuart3 test
+PASS  GET_CONFIG returns the settings
+PASS  SET_CONFIG 9600 8N1 loopback is accepted
+PASS  FLUSH is accepted
+PASS  write() takes 200 bytes (they fit in the 256-byte TX FIFO)
+PASS  the 200 bytes come back unchanged through the loopback
+      took 208 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
+PASS  the transfer is paced by the baud rate, not instant
+PASS  SET_CONFIG with baud 1 is rejected with EINVAL
+PASS  SET_CONFIG with an unknown flag bit is rejected with EINVAL
+PASS  an unknown ioctl number gives ENOTTY
+PASS  O_NONBLOCK read on an empty RX FIFO gives EAGAIN
+PASS  with loopback off, sent bytes do not come back
+      overruns went from 0 to 256
+PASS  256 bytes sent into a full RX FIFO are counted as overruns
+/dev/fuart3: 0 failure(s)
+
+### 6. The module can't be unloaded while a file is open
+$ exec 3</dev/fuart1
+$ cat /sys/module/fuart/refcnt
+2
+$ rmmod fuart; echo exit code $?
+rmmod: can't unload module 'fuart': Resource temporarily unavailable
+exit code 1
+$ exec 3<&-
+$ cat /sys/module/fuart/refcnt
+0
+$ rmmod fuart; echo exit code $?
+exit code 0
+$ ls /dev/fuart* /sys/class/fuart 2>&1
+ls: /dev/fuart*: No such file or directory
+ls: /sys/class/fuart: No such file or directory
+
+### Kernel warnings (lockdep, sleeping with a spinlock held, timer misuse)
+$ dmesg | grep -E 'WARNING:|BUG:|circular locking|inconsistent lock|sleeping function|ODEBUG' || echo none
+none
+$ cat /proc/sys/kernel/tainted
+12288
+
+===== end of fuart test =====
+[    4.529819] reboot: Power down

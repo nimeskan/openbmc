@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1323" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>fuart: one driver, many instances</title>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect width="1500" height="1323" fill="#ffffff"/>
+  <text x="40" y="44" font-size="26" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">fuart: one driver, many instances</text>
+  <text x="40" y="70" font-size="14" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">How a call on /dev/fuart3 finds fuart3's own data, and what exists once vs. once per instance. Loaded with: insmod fuart.ko fake_count=4</text>
+  <rect x="40" y="88" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="66" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">our code (fuart.c, fuartctl.c)</text>
+  <rect x="294.0" y="88" width="18" height="14" rx="3" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="320.0" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">per-instance data in RAM (one struct fuart each)</text>
+  <rect x="666.8" y="88" width="18" height="14" rx="3" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="692.8" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">Linux kernel (not ours)</text>
+  <rect x="874.5999999999999" y="88" width="18" height="14" rx="3" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="900.5999999999999" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">files you can see (/dev, /sys, /proc)</text>
+  <text x="40" y="140" font-size="12" font-weight="bold" fill="#777" text-anchor="start" xml:space="preserve">USER SPACE</text>
+  <rect x="40" y="150" width="640" height="120" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="52" y="172" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">fuartctl /dev/fuart3 info</text>
+  <text x="52" y="192" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">fd = open("/dev/fuart3", O_RDWR);</text>
+  <text x="52" y="209" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">ioctl(fd, FUART_IOC_GET_CONFIG, &amp;cfg);</text>
+  <text x="52" y="226" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">close(fd);</text>
+  <text x="52" y="262" font-size="12.5" font-weight="normal" fill="#555" text-anchor="start" font-style="italic" xml:space="preserve">The path is the only thing that picks the instance.</text>
+  <rect x="720" y="150" width="740" height="120" rx="10" fill="#f2f2f2" stroke="#888888" stroke-width="2"/>
+  <text x="732" y="172" font-size="15" font-weight="bold" fill="#333333" text-anchor="start" xml:space="preserve">/dev, made by devtmpfs when probe() calls device_create()</text>
+  <text x="732" y="192" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">crw-------  254, 0  /dev/fuart0          crw-------  254, 2  /dev/fuart2</text>
+  <text x="732" y="209" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">crw-------  254, 1  /dev/fuart1          crw-------  254, 3  /dev/fuart3</text>
+  <text x="732" y="226" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">A device file holds only a number: major 254 (ours) : minor 3 (the instance).</text>
+  <line x1="680" y1="190" x2="718" y2="190" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="40" y="300" font-size="12" font-weight="bold" fill="#777" text-anchor="start" xml:space="preserve">KERNEL</text>
+  <rect x="40" y="310" width="1420" height="110" rx="10" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="52" y="332" font-size="15" font-weight="bold" fill="#4b1d7a" text-anchor="start" xml:space="preserve">open() on a character device: the VFS calls chrdev_open()</text>
+  <text x="52" y="352" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">1. reads 254:3 from the /dev file     2. looks 254:3 up in the table that cdev_add() filled  -&gt;  finds &amp;fu3-&gt;cdev</text>
+  <text x="52" y="369" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">3. installs fuart_fops on the open file     4. calls fuart_open(), which does container_of(&amp;fu3-&gt;cdev)  -&gt;  fu3,  and saves it in file-&gt;private_data</text>
+  <text x="52" y="386" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">From now on, every read / write / poll / ioctl on this fd goes straight to fuart_*() with fu3.</text>
+  <line x1="1090" y1="270" x2="1090" y2="308" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <rect x="40" y="450" width="440" height="300" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="52" y="472" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">SHARED: exists once (made by fuart_init)</text>
+  <text x="52" y="494" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">the code: </tspan><tspan>fuart_fops, fuart_open/read/write/</tspan></text>
+  <text x="52" y="513" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   poll/ioctl, fuart_hw_tick, fuart_probe/remove</text>
+  <text x="52" y="532" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart_base = 254:0</tspan><tspan>  minors 0-7 reserved</tspan></text>
+  <text x="52" y="551" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   /proc/devices shows "254 fuart"</text>
+  <text x="52" y="570" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart_class</tspan><tspan>  -&gt; /sys/class/fuart/</tspan></text>
+  <text x="52" y="589" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart_driver</tspan><tspan>  -&gt; /sys/bus/platform/drivers/fuart/</tspan></text>
+  <text x="52" y="608" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fuart_ida</tspan><tspan>  which ids 0-7 are taken</tspan></text>
+  <text x="52" y="627" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">fake_pdev[0..3]</tspan><tspan>  platform devices fuart.0 ... fuart.3</tspan></text>
+  <text x="52" y="646" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve"></text>
+  <text x="52" y="665" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">One copy of the code serves every instance:</text>
+  <text x="52" y="684" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">only the struct fuart pointer it is given differs.</text>
+  <rect x="510" y="450" width="230" height="300" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="522" y="472" font-size="15" font-weight="bold" fill="#7a1d1d" text-anchor="start" xml:space="preserve">struct fuart  (fu0)</text>
+  <text x="522" y="492" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">id = 0</text>
+  <text x="522" y="509" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cdev  -&gt; 254:0</text>
+  <text x="522" y="526" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dev   -&gt; its sysfs entry</text>
+  <text x="522" y="543" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tick  (its own timer)</text>
+  <text x="522" y="560" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tx, rx  (its own FIFOs)</text>
+  <text x="522" y="577" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cfg    (baud, format, flags)</text>
+  <text x="522" y="594" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">stats  (tx, rx, overruns)</text>
+  <text x="522" y="611" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">read_lock, write_lock,</text>
+  <text x="522" y="628" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">rx_wait, tx_wait</text>
+  <text x="522" y="645" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">last_tick, credit</text>
+  <rect x="750" y="450" width="230" height="300" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="762" y="472" font-size="15" font-weight="bold" fill="#7a1d1d" text-anchor="start" xml:space="preserve">struct fuart  (fu1)</text>
+  <text x="762" y="492" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">id = 1</text>
+  <text x="762" y="509" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cdev  -&gt; 254:1</text>
+  <text x="762" y="526" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dev   -&gt; its sysfs entry</text>
+  <text x="762" y="543" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tick  (its own timer)</text>
+  <text x="762" y="560" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tx, rx  (its own FIFOs)</text>
+  <text x="762" y="577" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cfg    (baud, format, flags)</text>
+  <text x="762" y="594" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">stats  (tx, rx, overruns)</text>
+  <text x="762" y="611" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">read_lock, write_lock,</text>
+  <text x="762" y="628" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">rx_wait, tx_wait</text>
+  <text x="762" y="645" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">last_tick, credit</text>
+  <rect x="990" y="450" width="230" height="300" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="1002" y="472" font-size="15" font-weight="bold" fill="#7a1d1d" text-anchor="start" xml:space="preserve">struct fuart  (fu2)</text>
+  <text x="1002" y="492" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">id = 2</text>
+  <text x="1002" y="509" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cdev  -&gt; 254:2</text>
+  <text x="1002" y="526" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dev   -&gt; its sysfs entry</text>
+  <text x="1002" y="543" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tick  (its own timer)</text>
+  <text x="1002" y="560" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tx, rx  (its own FIFOs)</text>
+  <text x="1002" y="577" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cfg    (baud, format, flags)</text>
+  <text x="1002" y="594" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">stats  (tx, rx, overruns)</text>
+  <text x="1002" y="611" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">read_lock, write_lock,</text>
+  <text x="1002" y="628" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">rx_wait, tx_wait</text>
+  <text x="1002" y="645" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">last_tick, credit</text>
+  <rect x="1230" y="450" width="230" height="300" rx="10" fill="#fde8e8" stroke="#d14a4a" stroke-width="2"/>
+  <text x="1242" y="472" font-size="15" font-weight="bold" fill="#7a1d1d" text-anchor="start" xml:space="preserve">struct fuart  (fu3)</text>
+  <text x="1242" y="492" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">id = 3</text>
+  <text x="1242" y="509" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cdev  -&gt; 254:3</text>
+  <text x="1242" y="526" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">dev   -&gt; its sysfs entry</text>
+  <text x="1242" y="543" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tick  (its own timer)</text>
+  <text x="1242" y="560" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">tx, rx  (its own FIFOs)</text>
+  <text x="1242" y="577" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">cfg    (baud, format, flags)</text>
+  <text x="1242" y="594" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">stats  (tx, rx, overruns)</text>
+  <text x="1242" y="611" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">read_lock, write_lock,</text>
+  <text x="1242" y="628" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">rx_wait, tx_wait</text>
+  <text x="1242" y="645" font-size="12" font-weight="normal" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">last_tick, credit</text>
+  <rect x="1226" y="446" width="238" height="308" rx="12" fill="none" stroke="#d14a4a" stroke-width="4"/>
+  <text x="510" y="440" font-size="12.5" font-weight="normal" fill="#555" text-anchor="start" font-style="italic" xml:space="preserve">One box per device, made by devm_kzalloc() in fuart_probe(); none can see another's.</text>
+  <line x1="1345" y1="420" x2="1345" y2="444" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="1180" y="437" font-size="12" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">file-&gt;private_data = fu3</text>
+  <rect x="40" y="800" width="690" height="120" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+  <text x="52" y="822" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">Every file operation starts with the same line</text>
+  <text x="52" y="842" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">struct fuart *fu = file-&gt;private_data;   /* fu3 */</tspan></text>
+  <text x="52" y="859" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">read() empties fu3-&gt;rx,  write() fills fu3-&gt;tx,</text>
+  <text x="52" y="876" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">ioctl() reads or changes fu3-&gt;cfg and fu3-&gt;stats,  poll() waits on fu3's queues.</text>
+  <rect x="770" y="800" width="690" height="120" rx="10" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="782" y="822" font-size="15" font-weight="bold" fill="#4b1d7a" text-anchor="start" xml:space="preserve">The kernel's timer wheel runs each instance's timer on its own</text>
+  <text x="782" y="842" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">every 1-2 ticks it calls fuart_hw_tick(&amp;fu3-&gt;tick);</text>
+  <text x="782" y="859" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">timer_container_of(fu, t, tick)</tspan></text>
+  <text x="782" y="876" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">  -&gt;  fu3: moves characters between fu3's FIFOs only.</text>
+  <line x1="1345" y1="800" x2="1345" y2="756" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="600" y1="798" x2="1262" y2="758" stroke="#555" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="6,4"/>
+  <rect x="40" y="950" width="1420" height="120" rx="10" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="52" y="972" font-size="15" font-weight="bold" fill="#7a4d00" text-anchor="start" xml:space="preserve">Where fu3 comes from, and where it goes</text>
+  <text x="52" y="995" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">insmod:  </tspan><tspan>platform_device_register_simple("fuart", 3) -&gt; device fuart.3 -&gt; its name matches the driver -&gt; fuart_probe(fuart.3)</tspan></text>
+  <text x="52" y="1015" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">              -&gt; devm_kzalloc: fu3 -&gt; ida_alloc_max: 3 (lowest free) -&gt; cdev_add(254:3) -&gt; device_create("fuart%d", 3) = /dev/fuart3 -&gt; drvdata = fu3</text>
+  <text x="52" y="1035" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">rmmod:  </tspan><tspan>platform_device_unregister(fuart.3) -&gt; fuart_remove() -&gt; drvdata: fu3 -&gt; device_destroy, cdev_del, timer_shutdown_sync, ida_free(3)</tspan></text>
+  <text x="52" y="1055" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-weight="bold">Watch out:  </tspan><tspan>the 3 in fuart3 comes from fuart_ida, not from fuart.3. A device-tree node that probes first takes 0, and fuart.3 becomes /dev/fuart4.</tspan></text>
+
+  <g id="glossary" data-orig-h="1100">
+  <rect x="20" y="1106" width="1460.0" height="203.0" rx="10" fill="#ffffff" stroke="#888" stroke-width="1.5"/>
+  <text x="32" y="1128" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#333">Words on this sheet</text>
+  <text x="32.0" y="1150" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">instance</tspan> — one fuart device (fuart0, fuart1 ...): the same driver code,</text>
+  <text x="42.0" y="1165.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">with its own struct fuart in memory</text>
+  <text x="32.0" y="1188.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">major / minor number</tspan> — the two numbers in a device file. Major 254 = "the</text>
+  <text x="42.0" y="1204.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">fuart driver" (given out at load time); minor 3 = "instance 3"</text>
+  <text x="32.0" y="1227.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">cdev</tspan> — the kernel object that ties a major:minor number to a driver's</text>
+  <text x="42.0" y="1243.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">file operations; registered with cdev_add()</text>
+  <text x="32.0" y="1266.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">file_operations (fops)</tspan> — the driver's table of functions the kernel calls</text>
+  <text x="42.0" y="1281.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">for open, read, write, poll and ioctl</text>
+  <text x="524.0" y="1150" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">container_of</tspan> — gets the address of a whole struct from the address of one</text>
+  <text x="534.0" y="1165.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">of its fields (the cdev or the timer inside struct fuart)</text>
+  <text x="524.0" y="1188.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">private_data</tspan> — a pointer the kernel keeps with each open file for the</text>
+  <text x="534.0" y="1204.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">driver to use; fuart stores the instance's struct fuart there</text>
+  <text x="524.0" y="1227.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">probe / remove</tspan> — driver functions the kernel calls when a matching device</text>
+  <text x="534.0" y="1243.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">appears / goes away; probe sets up one instance</text>
+  <text x="524.0" y="1266.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">platform device</tspan> — a device the kernel knows about without a bus to</text>
+  <text x="534.0" y="1281.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">discover it: from the device tree, or created by code (fuart.0 ...)</text>
+  <text x="1016.0" y="1150" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">devtmpfs</tspan> — the kernel's own file system on /dev: device files appear in</text>
+  <text x="1026.0" y="1165.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">it as soon as a driver calls device_create()</text>
+  <text x="1016.0" y="1188.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">IDA</tspan> — a small kernel helper that hands out the lowest free number</text>
+  <text x="1026.0" y="1204.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">(fuart_ida gives 0, 1, 2 ...)</text>
+  <text x="1016.0" y="1227.5" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">timer wheel</tspan> — the kernel's list of pending timers, checked every tick; it</text>
+  <text x="1026.0" y="1243.0" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">never fires a timer early, so "next tick" means 1-2 ticks</text>
+  <text x="1016.0" y="1266.25" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve"><tspan font-weight="bold">devm_kzalloc</tspan> — allocate zeroed memory that is freed automatically when</text>
+  <text x="1026.0" y="1281.75" font-family="Helvetica, Arial, sans-serif" font-size="12.0" fill="#333" xml:space="preserve">the device goes away</text>
+  </g><!-- /glossary -->
+</svg>
