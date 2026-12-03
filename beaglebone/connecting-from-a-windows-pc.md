@@ -91,6 +91,11 @@ under `/redfish/v1/Managers/bmc`. For the real Redfish JSON, use B or C.
 
 ## B. Direct Ethernet cable: PC ↔ BeagleBone, no router
 
+> **Using a docking station's Ethernet port?** Follow
+> [`direct-ethernet-from-a-windows-dock.md`](direct-ethernet-from-a-windows-dock.md):
+> it shows how to find the dock's adapter and check its link, with PowerShell
+> commands to copy and paste.
+
 One Ethernet cable from the PC's Ethernet port to the BeagleBone's. A normal
 cable is fine: both sides swap the wires automatically, so you don't need a
 "crossover" cable.

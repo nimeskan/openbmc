@@ -39,6 +39,11 @@ what each one is for, and what you can leave for later.
   steps for Ubuntu (serial with `picocom`, direct cable with NetworkManager).
   Ubuntu needs one extra setting that Windows doesn't, explained there.
 
+* **PC on a docking station?**
+  [`direct-ethernet-from-a-windows-dock.md`](direct-ethernet-from-a-windows-dock.md)
+  connects the dock's Ethernet port straight to the board, step by step in
+  PowerShell.
+
 * **Want to connect with just a USB cable?**
   [`connecting-over-usb-ncm.md`](connecting-over-usb-ncm.md) makes the
   mini-USB port a USB network adapter, for SSH and the web UI from Linux or
