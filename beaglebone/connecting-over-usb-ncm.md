@@ -50,7 +50,7 @@ standard USB class for network adapters. The board's kernel acts as the USB
 5. [Connect from Windows](#5-connect-from-windows)
 6. [Checks and troubleshooting](#6-checks-and-troubleshooting)
 7. [Remove it](#7-remove-it)
-8. [Later: with the rebuilt image](#8-later-with-the-rebuilt-image)
+8. [The configfs method](#8-the-configfs-method)
 
 ---
 
@@ -369,8 +369,8 @@ a minute if this cable powers it.
 `UsbNcm.sys`. But it doesn't always attach it to an NCM device on its own.
 Windows looks for an extra "Microsoft OS descriptor" in the device that says
 "use the NCM driver". The ready-made `g_ncm` module we're using doesn't send
-one. (The newer configfs gadget method can; see
-[section 8](#8-later-with-the-rebuilt-image).)
+one. (The configfs gadget method can, and our image supports it; see
+[section 8](#8-the-configfs-method).)
 
 **Manual driver selection (once per PC):**
 1. Right-click the unknown device → **Update driver**.
@@ -388,8 +388,7 @@ I can't check the exact names in the Windows dialogs from here; they may
 differ slightly between Windows versions. If the "UsbNcm Host Device" model
 isn't listed, that Windows version doesn't include the NCM driver. Use the
 Ethernet method from
-[`connecting-from-a-windows-pc.md`](connecting-from-a-windows-pc.md), or wait
-for the rebuilt image ([section 8](#8-later-with-the-rebuilt-image)).
+[`connecting-from-a-windows-pc.md`](connecting-from-a-windows-pc.md).
 
 **3. Check the address.** Open **PowerShell** or **Command Prompt** and run:
 
@@ -485,21 +484,33 @@ rm ~/g_ncm.conf ~/usb-ncm-gadget.service ~/50-usb0.network   # optional: the cop
 
 ---
 
-## 8. Later: with the rebuilt image
+## 8. The configfs method
 
-The planned toolbox rebuild adds the kernel options `CONFIG_USB_CONFIGFS`,
-`CONFIG_USB_CONFIGFS_NCM` and `CONFIG_USB_CONFIGFS_ACM`. With these, the USB
-device is built from parts at run time, by writing files under
-`/sys/kernel/config/usb_gadget/`, instead of loading the fixed `g_ncm` module.
+> **Correction.** This section used to say the configfs gadget method needed
+> an image rebuild. That was wrong for NCM. Our released image
+> (`beaglebone-20261004-0244`) already has it:
+> * `libcomposite.ko` contains the configfs gadget interface
+>   (`CONFIG_USB_CONFIGFS`);
+> * `usb_f_ncm.ko` has its configfs settings (`CONFIG_USB_CONFIGFS_NCM`).
+>
+> [`connecting-over-usb-ncm-configfs.md`](connecting-over-usb-ncm-configfs.md)
+> sets up this guide's USB network that way, with no rebuild. Only the serial
+> (ACM) function below still needs one.
+
+Instead of loading the fixed `g_ncm` module, the USB device can be built from
+parts at run time, by writing files under `/sys/kernel/config/usb_gadget/`.
 That allows:
 
 * **Network and serial on one cable:** NCM plus a CDC-ACM serial port
   (`/dev/ttyGS0` on the board; `/dev/ttyACM0` on Linux; a COM port on
-  Windows). The serial port can run a login console.
+  Windows). The serial port can run a login console. **This part still needs
+  an image rebuild:** the image has no serial gadget function (`usb_f_acm`),
+  so the rebuild would add `CONFIG_USB_CONFIGFS_ACM`.
 * **Automatic driver selection on Windows:** the gadget can include the
   "Microsoft OS descriptor" naming the NCM driver (`WINNCM`). The kernel's NCM
   function supports this, and Windows should then pick `UsbNcm` without the
-  manual step. That's to be confirmed when we get there.
+  manual step. The configfs guide sets it up; it still has to be confirmed on
+  a Windows PC.
 
 Everything else in this guide (the `usb0` network file, the PC side) stays
 the same.

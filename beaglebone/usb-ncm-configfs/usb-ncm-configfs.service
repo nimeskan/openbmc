@@ -1,0 +1,14 @@
+[Unit]
+Description=USB network gadget (CDC-NCM) via configfs, on the mini-USB port
+# The g_ncm version uses the same USB port: starting one stops the other.
+Conflicts=usb-ncm-gadget.service
+After=usb-ncm-gadget.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/bin/usb-ncm-configfs.sh start
+ExecStop=/usr/local/bin/usb-ncm-configfs.sh stop
+
+[Install]
+WantedBy=multi-user.target

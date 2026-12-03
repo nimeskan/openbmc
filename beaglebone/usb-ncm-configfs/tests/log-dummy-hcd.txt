@@ -1,0 +1,83 @@
+===== configfs NCM test with dummy_hcd: Linux 6.18.0 armv7l =====
+
+### 1. A USB device controller: dummy_hcd (board side) + its host controller (PC side)
+$ modprobe dummy_hcd
+$ modprobe cdc_ncm
+$ ls /sys/class/udc
+dummy_udc.0
+
+### 2. Build and connect the gadget with the guide's script
+$ usb-ncm-configfs.sh start
+bbb-ncm connected to dummy_udc.0, interface usb0
+$ usb-ncm-configfs.sh status
+bbb-ncm: built, UDC=[dummy_udc.0], interface usb0
+dummy_udc.0: configured
+$ cat /sys/class/udc/dummy_udc.0/state
+configured
+
+### 3. What the PC side (USB host) sees
+USB device 1-1: 1d6b:0104 'OpenBMC' 'BeagleBone-OpenBMC-USB-network' serial 'evb-beaglebone' class ef, speed 480 Mbit/s
+$ dmesg | grep -E 'cdc_ncm|usb [0-9-]+:|g_|configfs|dummy' | tail -n 12
+OF: fdt: Machine model: linux,dummy-virt
+Console: colour dummy device 80x30
+dummy_hcd dummy_hcd.0: USB Host+Gadget Emulator, driver 02 May 2005
+dummy_hcd dummy_hcd.0: Dummy host controller
+dummy_hcd dummy_hcd.0: new USB bus registered, assigned bus number 1
+usbcore: registered new interface driver cdc_ncm
+configfs-gadget.bbb-ncm gadget.0: HOST MAC 02:bb:00:00:00:01
+configfs-gadget.bbb-ncm gadget.0: MAC 02:bb:00:00:00:02
+usb 1-1: new high-speed USB device number 2 using dummy_hcd
+cdc_ncm 1-1:1.0: MAC-Address: 02:bb:00:00:00:01
+cdc_ncm 1-1:1.0 usb1: register 'cdc_ncm' at usb-dummy_hcd.0-1, CDC NCM (NO ZLP), 02:bb:00:00:00:01
+
+### 4. Network interfaces on both sides
+lo  mac 00:00:00:00:00:00
+sit0  mac 00:00:00:00
+usb0  mac 02:bb:00:00:00:02
+usb1  mac 02:bb:00:00:00:01
+board side: usb0 (02:bb:00:00:00:02); PC side: usb1 (02:bb:00:00:00:01)
+
+### 5. Traffic across the USB link (PC side in its own network namespace)
+$ ip link set dev usb1 netns 102
+$ nsenter -t 102 -n ip addr add 192.168.7.1/24 dev usb1
+$ nsenter -t 102 -n ip link set usb1 up
+$ ip addr add 192.168.7.2/24 dev usb0
+$ ip link set usb0 up
+$ ping -c 3 192.168.7.1
+PING 192.168.7.1 (192.168.7.1): 56 data bytes
+64 bytes from 192.168.7.1: seq=0 ttl=64 time=109.288 ms
+64 bytes from 192.168.7.1: seq=1 ttl=64 time=39.126 ms
+64 bytes from 192.168.7.1: seq=2 ttl=64 time=40.666 ms
+
+--- 192.168.7.1 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 39.126/63.026/109.288 ms
+$ nsenter -t 102 -n ping -c 3 192.168.7.2
+PING 192.168.7.2 (192.168.7.2): 56 data bytes
+64 bytes from 192.168.7.2: seq=0 ttl=64 time=49.053 ms
+64 bytes from 192.168.7.2: seq=1 ttl=64 time=50.532 ms
+64 bytes from 192.168.7.2: seq=2 ttl=64 time=59.741 ms
+
+--- 192.168.7.2 ping statistics ---
+3 packets transmitted, 3 packets received, 0% packet loss
+round-trip min/avg/max = 49.053/53.108/59.741 ms
+$ cat /sys/class/net/usb0/statistics/tx_packets /sys/class/net/usb0/statistics/rx_packets
+13
+14
+
+### 6. Stop: the PC side sees it unplugged
+$ usb-ncm-configfs.sh stop
+bbb-ncm removed
+$ ls /sys/class/net
+lo    sit0
+$ dmesg | grep -E 'disconnect|cdc_ncm' | tail -n 3
+cdc_ncm 1-1:1.0 usb1: register 'cdc_ncm' at usb-dummy_hcd.0-1, CDC NCM (NO ZLP), 02:bb:00:00:00:01
+usb 1-1: USB disconnect, device number 2
+cdc_ncm 1-1:1.0 usb1: unregister 'cdc_ncm' usb-dummy_hcd.0-1, CDC NCM (NO ZLP)
+
+### Kernel warnings
+$ dmesg | grep -E 'WARNING:|BUG:|circular locking|inconsistent lock|sleeping function|ODEBUG' || echo none
+none
+
+===== end =====
+reboot: Power down

@@ -48,6 +48,9 @@ what each one is for, and what you can leave for later.
   [`connecting-over-usb-ncm.md`](connecting-over-usb-ncm.md) makes the
   mini-USB port a USB network adapter, for SSH and the web UI from Linux or
   Windows. It works alongside the Ethernet connection.
+  [`connecting-over-usb-ncm-configfs.md`](connecting-over-usb-ncm-configfs.md)
+  sets up the same link with configfs instead of `g_ncm`, so Windows can pick
+  its driver by itself, and more functions can share the cable later.
 
 * **Running from the eMMC and want its unused space?**
   [`adding-a-data-partition-on-the-emmc.md`](adding-a-data-partition-on-the-emmc.md)

@@ -1,0 +1,43 @@
+===== usb-ncm-configfs.sh on the released image beaglebone-20261004-0244, booted in QEMU =====
+Kernel 6.18.35-yocto-s-patch-efc05d9 (the image's own). QEMU's virt board has no USB device controller (/sys/class/udc is empty).
+
+
+### start
+no USB device controller in /sys/class/udc; nothing to connect the gadget to
+exit code 1
+### status after the failed start
+bbb-ncm: not built
+### modules loaded
+usb_f_ncm              20480  0
+u_ether                20480  1 usb_f_ncm
+libcomposite           61440  2 usb_f_ncm,u_ether
+configfs               32768  3 usb_f_ncm,libcomposite
+
+### build-only copy: every step except connecting
+built (copy stops here, before connecting)
+exit code 0
+### the gadget tree, as built on the released image
+idVendor                                                0x1d6b
+idProduct                                               0x0104
+bcdDevice                                               0x0100
+bcdUSB                                                  0x0200
+bDeviceClass                                            0xef
+bDeviceSubClass                                         0x02
+bDeviceProtocol                                         0x01
+strings/0x409/manufacturer                              OpenBMC
+strings/0x409/product                                   BeagleBone-OpenBMC-USB-network
+strings/0x409/serialnumber                              evb-beaglebone
+configs/c.1/MaxPower                                    500
+configs/c.1/strings/0x409/configuration                 CDC NCM
+functions/ncm.usb0/dev_addr                             02:bb:00:00:00:02
+functions/ncm.usb0/host_addr                            02:bb:00:00:00:01
+os_desc/use                                             1
+os_desc/b_vendor_code                                   0xcd
+os_desc/qw_sign                                         MSFT100
+functions/ncm.usb0/os_desc/interface.ncm/compatible_id  WINNCM
+UDC                                                     
+lrwxrwxrwx    1 root     root             0 Dec  3 20:10 configs/c.1/ncm.usb0 -> ../../../../usb_gadget/bbb-ncm/functions/ncm.usb0
+lrwxrwxrwx    1 root     root             0 Dec  3 20:10 os_desc/c.1 -> ../../../usb_gadget/bbb-ncm/configs/c.1
+### stop (the real script)
+bbb-ncm removed
+bbb-ncm: not built

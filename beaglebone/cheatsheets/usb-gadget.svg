@@ -80,7 +80,8 @@
   <text x="452" y="876" font-size="12.5" fill="#333" text-anchor="start" xml:space="preserve"><tspan font-family="DejaVu Sans Mono, Menlo, Consolas, monospace">   mkdir /sys/kernel/config/usb_gadget/g1</tspan></text>
   <text x="452" y="893" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   + write IDs, add functions (ncm, acm…),</text>
   <text x="452" y="910" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   link them into a config, bind to the UDC</text>
-  <text x="452" y="927" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   ✗ not in our kernel yet (planned rebuild)</text>
+  <text x="452" y="927" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   ✓ in our image: functions ncm, mass_storage</text>
+  <text x="452" y="944" font-size="12.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">   ✗ acm (serial): needs an image rebuild</text>
   <rect x="840" y="732" width="380" height="250" rx="10" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
   <text x="852" y="754" font-size="15" font-weight="bold" fill="#1c5e2e" text-anchor="start" xml:space="preserve">Look at it on the board</text>
   <text x="856" y="780" font-size="12" font-weight="bold" fill="#333" text-anchor="start" font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" xml:space="preserve">lsmod | grep g_</text>

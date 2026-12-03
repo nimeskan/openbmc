@@ -76,7 +76,8 @@ s.box(440, by, 380, 250, 'purple', 'Two ways to build a gadget', [
     (('   mkdir /sys/kernel/config/usb_gadget/g1', True, False)),
     '   + write IDs, add functions (ncm, acm…),',
     '   link them into a config, bind to the UDC',
-    '   ✗ not in our kernel yet (planned rebuild)',
+    '   ✓ in our image: functions ncm, mass_storage',
+    '   ✗ acm (serial): needs an image rebuild',
 ])
 s.box(840, by, 380, 250, 'green', 'Look at it on the board', [])
 rows = [('lsmod | grep g_', 'gadget modules loaded'), ('ls /sys/class/udc/', 'musb-hdrc.0 = the port'),
