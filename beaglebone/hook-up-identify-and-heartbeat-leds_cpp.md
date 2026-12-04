@@ -17,7 +17,8 @@ removes everything this guide adds, so you can try the Rust version next.
 > **What was tested, and how.**
 > * **The build:** the program was cross-compiled on **Ubuntu 24.04** with the
 >   commands in section 4. It was linked against the `libsystemd` copied from
->   our released image.
+>   our released image. It also builds on **Ubuntu 22.04** (GCC 11) with one
+>   extra linker flag, explained at the end of [4e](#4e-compile).
 > * **Against the board's libraries:** it was run in an ARM emulator against
 >   the libraries copied from our image (glibc 2.43, libstdc++, libsystemd).
 >   It starts, and reports a clear error when there's no GPIO or D-Bus.
@@ -299,6 +300,64 @@ arm-linux-gnueabihf-readelf -d bbb-led-standin | grep NEEDED
 * `file` must say `ARM, EABI5`, `interpreter /lib/ld-linux-armhf.so.3`.
 * `NEEDED` must list `libsystemd.so.0`, `libstdc++.so.6`, `libgcc_s.so.1`,
   `libc.so.6` and `ld-linux-armhf.so.3`. All are in our image.
+
+#### On Ubuntu 22.04: add `-Wl,--allow-shlib-undefined`
+
+On Ubuntu 22.04 the command above stops with errors like these:
+
+```
+…/arm-linux-gnueabihf/11/…/ld: sysroot/lib/libsystemd.so.0: undefined reference to `pidfd_open@GLIBC_2.36'
+…/arm-linux-gnueabihf/11/…/ld: sysroot/lib/libsystemd.so.0: undefined reference to `exp10@GLIBC_2.39'
+collect2: error: ld returned 1 exit status
+```
+
+**Why:**
+* The board's `libsystemd.so.0` was built against the board's C library,
+  glibc 2.43, so it asks for C-library functions up to glibc 2.39.
+* When linking, the linker checks those against the **cross compiler's** ARM
+  glibc. On Ubuntu 22.04 (GCC 11) that's glibc 2.35, which doesn't have
+  them. On Ubuntu 24.04 (GCC 13) it's 2.39, so the check passes there.
+* On the board they all exist, because it has 2.43. Nothing is missing at
+  run time; the linker just can't confirm it on the PC.
+
+**Fix:** tell the linker not to check the needs of shared libraries. Use the
+same command with one more line:
+
+```sh
+arm-linux-gnueabihf-g++ -std=c++17 -Wall -Wextra -O2 -I sysroot/include \
+    -o bbb-led-standin bbb-led-standin.cpp \
+    -L sysroot/lib -l:libgpiodcxx.a -l:libgpiod.a -l:libsystemd.so.0 \
+    -Wl,--allow-shlib-undefined
+arm-linux-gnueabihf-strip bbb-led-standin
+```
+
+| Part | Meaning |
+| --- | --- |
+| `-Wl,…` | Pass the option after the comma to the linker (`ld`) |
+| `--allow-shlib-undefined` | Don't fail on symbols that a **shared library** (here `libsystemd.so.0`) needs but the linker can't find now. Symbols **our own code** uses are still checked, so real mistakes still fail the build. |
+
+It's safe because the program itself is built against glibc 2.35, so it
+only asks for functions that old or older, and the board's glibc 2.43 still
+provides all of them. Check that after the build:
+
+```sh
+arm-linux-gnueabihf-objdump -T bbb-led-standin | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1
+```
+
+`objdump -T` lists the library functions the program uses, with their
+versions; the rest of the line keeps the highest. Expected: `GLIBC_2.35` or
+lower. Anything up to `GLIBC_2.43` runs on the board.
+
+This was confirmed on Ubuntu 22.04: the build succeeded with the flag. The
+dry run in [5a](#5a-first-a-dry-run-in-the-foreground-optional-recommended)
+is the first check on the board itself.
+
+The flag is a workaround. The clean alternatives:
+* **build in an Ubuntu 24.04 container**, e.g.
+  `docker run --rm -it -v ~/bbb-led-cpp:/work -w /work ubuntu:24.04`, then
+  steps 4a–4e inside it, without `sudo`;
+* later, **an SDK from our own image build**, whose compiler has the board's
+  exact glibc and libraries.
 
 ### 4f. Copy the three files to the board
 
@@ -757,6 +816,7 @@ WantedBy=multi-user.target
 | USR0 stays dark after a reboot | `bmc_booted` was asserted before the stand-in was ready | `systemctl restart obmc-led-group-start@bmc_booted.service`, and tell me: the service ordering should prevent this |
 | (PC) `fatal error: systemd/sd-bus.h: No such file or directory` | Step 4d skipped | `cp -r /usr/include/systemd sysroot/include/` (needs `libsystemd-dev`) |
 | (PC) `cannot find -l:libsystemd.so.0` | Board's library not copied | `scp root@evb-beaglebone.local:/usr/lib/libsystemd.so.0 sysroot/lib/` |
+| (PC) `libsystemd.so.0: undefined reference to '…@GLIBC_2.36'` (or `_2.38`, `_2.39`) | Ubuntu 22.04: its cross compiler's ARM glibc (2.35) is older than what the board's libsystemd asks for | Add `-Wl,--allow-shlib-undefined` ([4e](#on-ubuntu-2204-add--wl--allow-shlib-undefined)) |
 | (board) `version 'LIBSYSTEMD_2xx' not found` | Built against a newer libsystemd than the board's | Make sure you linked against the board's copy (4d) |
 
 ---
