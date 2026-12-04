@@ -225,13 +225,17 @@ scp g_ncm.conf usb-ncm-gadget.service 50-usb0.network root@evb-beaglebone.local:
 
 ```sh
 mkdir -p /etc/modprobe.d
-install -m 0644 ~/g_ncm.conf /etc/modprobe.d/g_ncm.conf
-install -m 0644 ~/50-usb0.network /etc/systemd/network/50-usb0.network
-install -m 0644 ~/usb-ncm-gadget.service /etc/systemd/system/usb-ncm-gadget.service
+cp ~/g_ncm.conf /etc/modprobe.d/g_ncm.conf
+chmod 0644 /etc/modprobe.d/g_ncm.conf
+cp ~/50-usb0.network /etc/systemd/network/50-usb0.network
+chmod 0644 /etc/systemd/network/50-usb0.network
+cp ~/usb-ncm-gadget.service /etc/systemd/system/usb-ncm-gadget.service
+chmod 0644 /etc/systemd/system/usb-ncm-gadget.service
 ```
 
-`install -m 0644 <from> <to>` copies a file and sets its permissions: owner
-can read and write, everyone else can read.
+`cp <from> <to>` copies a file, and `chmod 0644 <file>` sets its permissions:
+owner can read and write, everyone else can read. (The image's busybox has no
+`install` command, which would do both in one step.)
 
 ### 3c. Make systemd and the network manager read them
 

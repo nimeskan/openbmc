@@ -414,16 +414,20 @@ first session. It prints `bbb-led-standin: stopping`.
 
 ```sh
 mkdir -p /usr/local/bin
-install -m 0755 ~/bbb-led-standin /usr/local/bin/bbb-led-standin
+cp ~/bbb-led-standin /usr/local/bin/bbb-led-standin
+chmod 0755 /usr/local/bin/bbb-led-standin
 mkdir -p /etc/phosphor-led-manager
-install -m 0644 ~/led-group-config.json /etc/phosphor-led-manager/led-group-config.json
-install -m 0644 ~/bbb-led-standin.service /etc/systemd/system/bbb-led-standin.service
+cp ~/led-group-config.json /etc/phosphor-led-manager/led-group-config.json
+chmod 0644 /etc/phosphor-led-manager/led-group-config.json
+cp ~/bbb-led-standin.service /etc/systemd/system/bbb-led-standin.service
+chmod 0644 /etc/systemd/system/bbb-led-standin.service
 ```
 
 | Command | Meaning |
 | --- | --- |
 | `mkdir -p /usr/local/bin` | Create the folder (our image doesn't have it yet). `-p`: no error if it exists. |
-| `install -m 0755 <from> <to>` | Copy a file and set its permissions in one step. `0755` = owner can read, write and run; everyone else can read and run (a program). `0644` = owner read and write, others read (a data file). |
+| `cp <from> <to>` | Copy a file |
+| `chmod 0755 <file>` / `chmod 0644 <file>` | Set its permissions. `0755` = owner can read, write and run; everyone else can read and run (a program). `0644` = owner read and write, others read (a data file). The image's busybox has no `install` command, which would do both in one step. |
 | `/etc/phosphor-led-manager/led-group-config.json` | The exact name and place phosphor-ledmanager looks for first |
 | `/etc/systemd/system/bbb-led-standin.service` | systemd's folder for locally added services |
 

@@ -149,17 +149,21 @@ this step; the command would only say the unit doesn't exist.
 
 ```sh
 mkdir -p /usr/local/bin
-install -m 0755 ~/usb-ncm-configfs.sh /usr/local/bin/usb-ncm-configfs.sh
-install -m 0644 ~/usb-ncm-configfs.service /etc/systemd/system/usb-ncm-configfs.service
-install -m 0644 ~/50-usb0.network /etc/systemd/network/50-usb0.network
+cp ~/usb-ncm-configfs.sh /usr/local/bin/usb-ncm-configfs.sh
+chmod 0755 /usr/local/bin/usb-ncm-configfs.sh
+cp ~/usb-ncm-configfs.service /etc/systemd/system/usb-ncm-configfs.service
+chmod 0644 /etc/systemd/system/usb-ncm-configfs.service
+cp ~/50-usb0.network /etc/systemd/network/50-usb0.network
+chmod 0644 /etc/systemd/network/50-usb0.network
 systemctl daemon-reload
 networkctl reload
 ```
 
 | Command | Meaning |
 | --- | --- |
-| `install -m 0755 …` | Copy the script and make it executable (owner: read, write, run; others: read, run) |
-| `install -m 0644 …` | Copy a file as readable by everyone, writable by the owner |
+| `cp <from> <to>` | Copy a file. (The image's busybox has no `install` command, which would also set the permissions.) |
+| `chmod 0755 …` | Make the script executable (owner: read, write, run; others: read, run) |
+| `chmod 0644 …` | Readable by everyone, writable by the owner |
 | `systemctl daemon-reload` | systemd re-reads its unit files, so it sees the new service |
 | `networkctl reload` | systemd-networkd re-reads its `.network` files; `eth0` keeps working |
 

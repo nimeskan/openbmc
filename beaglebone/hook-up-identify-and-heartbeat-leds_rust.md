@@ -249,10 +249,13 @@ and alternating `= 1` / `= 0` lines. Set it back to `…Action.Off`, then press
 
 ```sh
 mkdir -p /usr/local/bin
-install -m 0755 ~/bbb-led-standin-rs /usr/local/bin/bbb-led-standin-rs
+cp ~/bbb-led-standin-rs /usr/local/bin/bbb-led-standin-rs
+chmod 0755 /usr/local/bin/bbb-led-standin-rs
 mkdir -p /etc/phosphor-led-manager
-install -m 0644 ~/led-group-config.json /etc/phosphor-led-manager/led-group-config.json
-install -m 0644 ~/bbb-led-standin-rs.service /etc/systemd/system/bbb-led-standin-rs.service
+cp ~/led-group-config.json /etc/phosphor-led-manager/led-group-config.json
+chmod 0644 /etc/phosphor-led-manager/led-group-config.json
+cp ~/bbb-led-standin-rs.service /etc/systemd/system/bbb-led-standin-rs.service
+chmod 0644 /etc/systemd/system/bbb-led-standin-rs.service
 ```
 
 ### 4c. Start it, and at every boot
