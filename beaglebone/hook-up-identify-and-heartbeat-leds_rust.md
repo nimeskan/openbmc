@@ -277,6 +277,12 @@ systemctl restart obmc-led-group-start@bmc_booted.service
 
 Expected: **USR0 starts a short flash once a second.**
 
+The second command only works once the board's boot has finished. If it
+hangs (press **Ctrl-C**), do step
+[5e of the C++ guide](hook-up-identify-and-heartbeat-leds_cpp.md#5e-let-the-boot-finish-which-turns-on-the-bmc-booted-led):
+mask `mapper-wait@-org-openbmc-control-power0.service`. If you did the C++
+guide first, the mask is already in place.
+
 ---
 
 ## 5. Check every layer

@@ -463,18 +463,72 @@ systemctl status xyz.openbmc_project.LED.GroupManager.service
 phosphor-ledmanager only reads its configuration when it starts. Until now
 it had none and was stuck waiting. Expected: `Active: active (running)`.
 
-### 5e. Turn on the "BMC booted" LED now
+### 5e. Let the boot finish, which turns on the "BMC booted" LED
 
-```sh
-systemctl restart obmc-led-group-start@bmc_booted.service
+**Why this step is needed.** OpenBMC turns on "BMC booted" with
+`obmc-led-group-start@bmc_booted.service`, but only once the boot has
+**finished**. Our image adds `After=multi-user.target` to it
+(`obmc-led-group-start@bmc_booted.service.d/bmc_booted.conf`). On the
+BeagleBone the boot never finishes:
+
+```
+multi-user.target                      ← "boot finished"
+  └─ wants obmc-chassis-powerreset@0.target
+       └─ requires phosphor-reset-chassis-running@0.service
+            └─ waits for mapper-wait@-org-openbmc-control-power0.service
+                 └─ mapper wait /org/openbmc/control/power0   (no time limit)
+                    Nothing on the BeagleBone provides power control, so it waits forever.
 ```
 
-* At every boot, OpenBMC's `obmc-led-group-start@bmc_booted.service` asserts
-  the `bmc_booted` group, once the system is up.
-* It already ran at this boot, when there was nothing to light. Restarting it
-  asserts the group again now.
-* Expected: **USR0 starts a short flash once a second**. From the next boot
-  on, this happens by itself.
+So `systemctl is-system-running` says `starting` forever, and `bmc_booted`
+waits forever too. (`systemctl restart obmc-led-group-start@bmc_booted.service`
+just hangs. If you ran it, press **Ctrl-C**; the queued job runs after the
+fix below.)
+
+**Fix: skip that one wait.** The BeagleBone has no power controller to wait for:
+
+```sh
+systemctl mask --now mapper-wait@-org-openbmc-control-power0.service
+systemctl reset-failed mapper-wait@-org-openbmc-control-power0.service
+```
+
+| Command | Meaning |
+| --- | --- |
+| `systemctl mask <unit>` | Point the unit at `/dev/null` (a link in `/etc/systemd/system`), so it can never start. It survives reboots. |
+| `--now` | Also stop the wait that's running now |
+| `systemctl reset-failed <unit>` | Clear the "failed" mark that stopping it leaves behind |
+
+The service that was waiting then runs its check, finds no power controller
+and records "chassis off". The boot finishes, and `bmc_booted` runs.
+
+**Check:**
+
+```sh
+systemctl list-jobs
+systemctl status obmc-led-group-start@bmc_booted.service
+systemctl is-system-running
+```
+
+| Command | Expected |
+| --- | --- |
+| `systemctl list-jobs` | `No jobs running.` |
+| `systemctl status obmc-led-group-start@bmc_booted.service` | `active (exited)`, and in the log `Finished Assert bmc_booted LED.` |
+| `systemctl is-system-running` | `degraded`, which means the boot finished, but some units failed: `obmc-ikvm.service` and `trace-enable.service`, which failed in this image before anything in this guide. `systemctl --failed` lists them. |
+
+**USR0 starts a short flash once a second.** From now on it does so by itself
+at every boot.
+
+**Undo:** `systemctl unmask mapper-wait@-org-openbmc-control-power0.service`.
+The boot then never finishes again. Section 11 leaves the mask in place,
+because the Rust version needs it too.
+
+> **Tested** on the released image in QEMU, with this guide's LED
+> configuration: before the fix, 8 jobs were stuck, including `bmc_booted`.
+> After `mask --now`: 0 jobs, `bmc_booted` finished, and its group's
+> `Asserted` was `true`. The host and chassis stayed `Off`; the power-restore
+> policy is `AlwaysOff`, so nothing tried to power anything on. After a
+> reboot, the boot finished by itself and `bmc_booted` ran at boot. (QEMU has
+> no GPIO, so the LED itself was checked on the board.)
 
 ---
 
@@ -817,7 +871,9 @@ WantedBy=multi-user.target
 | GroupManager `activating` for about 90 s, then failing | It found no configuration file and is waiting for entity-manager (not in our image) | Check the file is at exactly `/etc/phosphor-led-manager/led-group-config.json`. Then `systemctl restart xyz.openbmc_project.LED.GroupManager`. |
 | GroupManager fails at start | Configuration rejected, e.g. invalid JSON or a missing `Priority` | `journalctl -u xyz.openbmc_project.LED.GroupManager -b` shows the reason |
 | Web UI switch does nothing | Groups missing, or GroupManager not running | Check 6c. Then `journalctl -u xyz.openbmc_project.LED.GroupManager -b` for `Error setting property for physical LED`, which means it couldn't reach the stand-in (check 6b). |
-| USR0 stays dark after a reboot | `bmc_booted` was asserted before the stand-in was ready | `systemctl restart obmc-led-group-start@bmc_booted.service`, and tell me: the service ordering should prevent this |
+| USR0 stays dark, and `systemctl restart obmc-led-group-start@bmc_booted.service` hangs | The boot never finished: `systemctl is-system-running` says `starting`, and `systemctl list-jobs` shows `mapper-wait@-org-openbmc-control-power0.service` running | Step [5e](#5e-let-the-boot-finish-which-turns-on-the-bmc-booted-led): mask that wait |
+| USR0 stays dark after a reboot, although `systemctl list-jobs` says `No jobs running.` | `bmc_booted` was asserted before the stand-in was ready | `systemctl restart obmc-led-group-start@bmc_booted.service`, and tell me: the service ordering should prevent this |
+| `systemctl status bbb-led-standin` shows `activating (auto-restart)`, and its log says `error: request bus name: File exists` | Another copy holds the name `xyz.openbmc_project.LED.GpioStandIn`: usually the dry run from 5a, still running | **Ctrl-C** in that window, or `killall bbb-led-standin`. Then `systemctl restart bbb-led-standin.service`. |
 | (PC) `fatal error: systemd/sd-bus.h: No such file or directory` | Step 4d skipped | `cp -r /usr/include/systemd sysroot/include/` (needs `libsystemd-dev`) |
 | (PC) `cannot find -l:libsystemd.so.0` | Board's library not copied | `scp root@evb-beaglebone.local:/usr/lib/libsystemd.so.0 sysroot/lib/` |
 | (PC) `libsystemd.so.0: undefined reference to '…@GLIBC_2.36'` (or `_2.38`, `_2.39`) | Ubuntu 22.04: its cross compiler's ARM glibc (2.35) is older than what the board's libsystemd asks for | Add `-Wl,--allow-shlib-undefined` ([4e](#on-ubuntu-2204-add--wl--allow-shlib-undefined)) |
@@ -845,8 +901,11 @@ publishes the LEDs itself):
 
 ## 11. Remove everything (before trying the Rust version)
 
-This undoes sections 5b–5e, so the board is back to how it was before this
-guide. Run on the board.
+This undoes sections 5b–5d, so the board is back to how it was before this
+guide, except for one thing: **the mask from 5e stays in place.** It's a fix
+for the board, not part of the stand-in, and the Rust version needs it too.
+To undo it as well: `systemctl unmask mapper-wait@-org-openbmc-control-power0.service`.
+Run on the board.
 
 **1. Stop the stand-in and remove it from the boot sequence:**
 
