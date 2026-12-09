@@ -1,0 +1,15 @@
+[Unit]
+Description=AM13E230 PMBus temperature sensor (user-space driver)
+Wants=xyz.openbmc_project.ObjectMapper.service
+After=xyz.openbmc_project.ObjectMapper.service xyz.openbmc_project.Inventory.Manager.service
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.AM13E230Sensor
+ExecStart=/usr/local/bin/am13e230-sensor --bus 2 --address 0x4c
+ExecStartPost=/usr/bin/mapper wait /xyz/openbmc_project/sensors/temperature/AM13E230_Temp
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

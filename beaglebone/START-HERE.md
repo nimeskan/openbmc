@@ -78,6 +78,13 @@ what each one is for, and what you can leave for later.
   ARM and on Ubuntu's kernels, and it shows where register addresses,
   interrupts and the device tree come in for real hardware.
 
+* **Want to add an I2C sensor all the way to Redfish and the web UI?**
+  [`hook-up-the-am13e230-pmbus-sensor.md`](hook-up-the-am13e230-pmbus-sensor.md)
+  wires the AM13E230 PMBus temperature sensor to I2C2, builds a small driver
+  that publishes it as a standard OpenBMC sensor on D-Bus, and shows it in
+  Redfish and the web UI, including warnings and faults. It also has a
+  simulate mode, to try everything before wiring.
+
 * **Want to write your own C program for the board?**
   [`cross-compile-a-gpio-program.md`](cross-compile-a-gpio-program.md) builds
   a GPIO blink program on Ubuntu two ways (with `<linux/gpio.h>` directly, and
