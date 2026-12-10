@@ -1,0 +1,19 @@
+[Unit]
+Description=AM13E230 AVSBus rail (user-space driver)
+Wants=xyz.openbmc_project.ObjectMapper.service
+After=xyz.openbmc_project.ObjectMapper.service xyz.openbmc_project.Inventory.Manager.service
+
+[Service]
+Type=dbus
+BusName=xyz.openbmc_project.AM13E230AVSBus
+# Hand the SPI device from the overlay to the spidev driver, which gives /dev/spidev0.0
+ExecStartPre=/bin/sh -c 'echo spidev > /sys/bus/spi/devices/spi0.0/driver_override'
+ExecStartPre=/sbin/modprobe spidev
+ExecStartPre=/bin/sh -c 'echo spi0.0 > /sys/bus/spi/drivers_probe'
+ExecStart=/usr/local/bin/am13e230-avsbus --device /dev/spidev0.0 --rail 0
+ExecStartPost=/usr/bin/mapper wait /xyz/openbmc_project/sensors/voltage/AM13E230_VOUT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

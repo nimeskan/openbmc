@@ -1,0 +1,56 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * avsbus-spi0.dtso: a device tree overlay that turns on the BeagleBone's SPI0
+ * controller on the P9 header, for the AM13E230 AVSBus target.
+ *
+ * U-Boot applies it on top of am335x-boneblack.dtb at boot (extlinux.conf:
+ * "fdtoverlays /avsbus-spi0.dtbo"). Compile it with:
+ *
+ *   dtc -@ -I dts -O dtb -o avsbus-spi0.dtbo avsbus-spi0.dtso
+ *
+ * Our image's device tree has no symbol table (__symbols__), so the overlay
+ * names its targets by full path instead of by label (&spi0).
+ *
+ * The pins (AM335x pad offsets from 0x44E10800, mode 0 = the SPI function):
+ *   P9_22  spi0_sclk  0x150  AVS_Clock out. The pad's receiver must be on:
+ *                            the controller reads its own clock back.
+ *                            Pull-DOWN, so the line idles low (CPOL 0) even
+ *                            when the controller isn't driving it; a pull-up
+ *                            would make a false clock edge before a transfer.
+ *   P9_21  spi0_d0    0x154  AVS_SData in (the controller's default: D0 = in).
+ *                            Pull-up: with nothing connected, reads all-ones.
+ *   P9_18  spi0_d1    0x158  AVS_MData out. Pull-up: idles high.
+ *   P9_17  spi0_cs0   0x15c  not used: AVSBus has no chip select, so the pin
+ *                            is left alone.
+ * Pad bits: 0x20 = receiver on, 0x10 = pull-up (0 = pull-down), 0x08 = no pull.
+ */
+/dts-v1/;
+/plugin/;
+
+&{/ocp/interconnect@44c00000/segment@200000/target-module@10000/scm@0/pinmux@800} {
+	avsbus_spi0_pins: avsbus-spi0-pins {
+		pinctrl-single,pins = <
+			0x150 0x20 0x00		/* P9_22 spi0_sclk: input enabled, pull-down */
+			0x154 0x30 0x00		/* P9_21 spi0_d0:   input enabled, pull-up */
+			0x158 0x10 0x00		/* P9_18 spi0_d1:   output, pull-up */
+		>;
+	};
+};
+
+&{/ocp/interconnect@48000000/segment@0/target-module@30000/spi@0} {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&avsbus_spi0_pins>;
+	#address-cells = <1>;	/* as in the base tree: a child's reg is its chip select */
+	#size-cells = <0>;
+
+	/* The AVSBus target. No kernel driver matches this name; the spidev
+	 * driver is attached to it by hand (driver_override). It becomes
+	 * spi0.0 and /dev/spidev0.0. */
+	avsbus@0 {
+		compatible = "beaglebone,am13e230-avsbus";
+		reg = <0>;
+		spi-max-frequency = <5000000>;
+		spi-cpha;	/* SPI mode 1: CPOL 0, CPHA 1 */
+	};
+};

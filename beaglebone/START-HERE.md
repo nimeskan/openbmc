@@ -85,6 +85,14 @@ what each one is for, and what you can leave for later.
   Redfish and the web UI, including warnings and faults. It also has a
   simulate mode, to try everything before wiring.
 
+* **Want to add an SPI device the same way?**
+  [`hook-up-the-am13e230-avsbus-rail.md`](hook-up-the-am13e230-avsbus-rail.md)
+  wires the AM13E230 AVSBus target (a voltage rail plus a die temperature) to
+  SPI0. It turns SPI0 on with a device tree overlay, builds the kernel's
+  `spidev` driver as a module for the image's exact kernel, and publishes the
+  rail as voltage and temperature sensors in Redfish and the web UI, with
+  controls to move the voltage. No image rebuild.
+
 * **Want to write your own C program for the board?**
   [`cross-compile-a-gpio-program.md`](cross-compile-a-gpio-program.md) builds
   a GPIO blink program on Ubuntu two ways (with `<linux/gpio.h>` directly, and
