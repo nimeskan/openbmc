@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BMC Sensors</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 4-7 5 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>BMC Sensors</span>
+    </div>
+    <div id="bmc" class="bmc">Connecting…</div>
+    <div id="conn" class="conn"><span class="dot"></span><span>Connecting…</span></div>
+  </header>
+
+  <main>
+    <div class="toolbar">
+      <div id="summary" class="summary"></div>
+      <div id="window" class="segmented" role="group" aria-label="Time window">
+        <button type="button" data-ms="300000">5 min</button>
+        <button type="button" data-ms="900000">15 min</button>
+        <button type="button" data-ms="3600000">60 min</button>
+      </div>
+    </div>
+
+    <div id="chassis"></div>
+
+    <section class="events">
+      <h2>Events</h2>
+      <p class="muted small">Changes this dashboard noticed while watching: health and availability of each sensor, and the connection to the BMC.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Time</th><th>Source</th><th>Change</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/web/app.js"></script>
+</body>
+</html>

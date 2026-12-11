@@ -93,6 +93,12 @@ what each one is for, and what you can leave for later.
   rail as voltage and temperature sensors in Redfish and the web UI, with
   controls to move the voltage. No image rebuild.
 
+* **Want to watch the sensors from your PC?**
+  [`redfish-dashboard/`](redfish-dashboard/README.md) is a small TypeScript
+  program for Windows or Linux: it polls the BMC's Redfish sensors and shows
+  live charts with thresholds, health, an event list and CSV export in the
+  browser. It has a demo mode with a pretend BMC.
+
 * **Want to write your own C program for the board?**
   [`cross-compile-a-gpio-program.md`](cross-compile-a-gpio-program.md) builds
   a GPIO blink program on Ubuntu two ways (with `<linux/gpio.h>` directly, and

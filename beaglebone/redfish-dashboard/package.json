@@ -1,0 +1,21 @@
+{
+  "name": "redfish-dashboard",
+  "version": "1.0.0",
+  "description": "Watch a BMC's Redfish sensors in the browser: live charts, thresholds, events, CSV.",
+  "license": "Apache-2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.server.json && tsc -p tsconfig.web.json",
+    "start": "node dist/server/main.js",
+    "demo": "node dist/server/main.js --demo",
+    "mock": "node dist/server/mock.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^7.0.2"
+  }
+}
