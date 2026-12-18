@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 917" font-family="Helvetica, Arial, sans-serif" font-size="14">
+  <title>What /sys/devices, /sys/bus and /sys/class contain</title>
+  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+  <rect width="1300" height="917" fill="#ffffff"/>
+  <text x="40" y="44" font-size="26" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">/sys: one real tree, two indexes</text>
+  <text x="40" y="70" font-size="14" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">For fuart3. Only /sys/devices holds the real directories. /sys/bus and /sys/class are lists of shortcuts (symlinks) into it.</text>
+  <rect x="40" y="88" width="18" height="14" rx="3" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+  <text x="66" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">real directory</text>
+  <rect x="174.0" y="88" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+  <text x="200.0" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">symlink (shortcut)</text>
+  <rect x="336.0" y="88" width="18" height="14" rx="3" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="362.0" y="100" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">file you can read</text>
+  <text x="62" y="148" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">/sys/</text>
+  <text x="470" y="148" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve"></text>
+  <path d="M70,180 L88,180" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="96" y="182" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">devices/platform/</text>
+  <text x="470" y="182" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">every device, by where it is connected</text>
+  <path d="M104,214 L122,214" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="122" y="198" width="84.8" height="26" rx="5" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="1.5"/>
+  <text x="130" y="216" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart.3/</text>
+  <text x="470" y="216" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">the platform device</text>
+  <path d="M138,248 L156,248" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="232" width="67.6" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="164" y="250" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">driver</text>
+  <text x="470" y="250" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/bus/platform/drivers/fuart</text>
+  <path d="M138,282 L156,282" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="266" width="93.39999999999999" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="164" y="284" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">subsystem</text>
+  <text x="470" y="284" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/bus/platform  (its bus)</text>
+  <path d="M138,316 L156,316" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="300" width="127.8" height="26" rx="5" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="1.5"/>
+  <text x="164" y="318" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart/fuart3/</text>
+  <text x="470" y="318" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">the class device (child of fuart.3)</text>
+  <path d="M172,350 L190,350" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="190" y="334" width="41.8" height="26" rx="5" fill="#fff4e0" stroke="#d48a00" stroke-width="1.5"/>
+  <text x="198" y="352" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">dev</text>
+  <text x="470" y="352" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">contains &quot;254:3&quot;</text>
+  <path d="M172,384 L190,384" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="190" y="368" width="67.6" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="198" y="386" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">device</text>
+  <text x="470" y="386" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ ../../fuart.3  (its parent)</text>
+  <path d="M172,418 L190,418" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="190" y="402" width="93.39999999999999" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="198" y="420" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">subsystem</text>
+  <text x="470" y="420" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/class/fuart  (its class)</text>
+  <path d="M70,452 L88,452" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="96" y="454" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">bus/platform/</text>
+  <text x="470" y="454" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">index by bus type</text>
+  <path d="M104,486 L122,486" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="130" y="488" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">devices/</text>
+  <text x="470" y="488" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">every device on this bus</text>
+  <path d="M138,520 L156,520" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="504" width="76.19999999999999" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="164" y="522" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart.3</text>
+  <text x="470" y="522" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/devices/platform/fuart.3</text>
+  <path d="M104,554 L122,554" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="130" y="556" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/</text>
+  <text x="470" y="556" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">every driver on this bus</text>
+  <path d="M138,588 L156,588" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="572" width="67.6" height="26" rx="5" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="1.5"/>
+  <text x="164" y="590" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart/</text>
+  <text x="470" y="590" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">the driver: bind, unbind, module</text>
+  <path d="M172,622 L190,622" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="190" y="606" width="76.19999999999999" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="198" y="624" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart.3</text>
+  <text x="470" y="624" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/devices/platform/fuart.3  (bound to it)</text>
+  <path d="M70,656 L88,656" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="96" y="658" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">class/</text>
+  <text x="470" y="658" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">index by what the device does</text>
+  <path d="M104,690 L122,690" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <text x="130" y="692" font-size="14.5" font-weight="bold" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart/</text>
+  <text x="470" y="692" font-size="13" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">every fuart, however connected</text>
+  <path d="M138,724 L156,724" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <rect x="156" y="708" width="67.6" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
+  <text x="164" y="726" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">fuart3</text>
+  <text x="470" y="726" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ /sys/devices/platform/fuart.3/fuart/fuart3</text>
+  <path d="M70,158 L70,656" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M104,192 L104,214" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M138,226 L138,316" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M172,328 L172,418" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M104,464 L104,554" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M138,498 L138,520" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M138,566 L138,622" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M172,600 L172,622" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M104,668 L104,690" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M138,702 L138,724" stroke="#bbb" stroke-width="1.5" fill="none"/>
+  <path d="M706,381 L900,381 L900,205 L609,205" fill="none" stroke="#8a4ad1" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="706" cy="381" r="3.5" fill="#8a4ad1"/>
+  <path d="M722,517 L935,517 L935,209 L609,209" fill="none" stroke="#3a73c9" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="722" cy="517" r="3.5" fill="#3a73c9"/>
+  <path d="M839,619 L970,619 L970,213 L609,213" fill="none" stroke="#2e9a4b" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="839" cy="619" r="3.5" fill="#2e9a4b"/>
+  <path d="M823,721 L1005,721 L1005,313 L715,313" fill="none" stroke="#d48a00" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="823" cy="721" r="3.5" fill="#d48a00"/>
+  <path d="M737,245 L1040,245 L1040,585 L695,585" fill="none" stroke="#5b6b80" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="737" cy="245" r="3.5" fill="#5b6b80"/>
+  <rect x="40" y="782" width="1220" height="112" rx="10" fill="#fafafa" stroke="#ccc"/>
+  <text x="60" y="812" font-size="14" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">Outside /sys:</text>
+  <rect x="200" y="794" width="200" height="30" rx="8" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="212" y="814" font-size="14" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">/dev/fuart3   c 254,3</text>
+  <text x="415" y="814" font-size="13" font-weight="normal" fill="#444" text-anchor="start" xml:space="preserve">devtmpfs makes it from the class device&#x27;s &quot;dev&quot; file (254:3); open() on it reaches fuart_fops.</text>
+  <rect x="200" y="836" width="200" height="30" rx="8" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+  <text x="212" y="856" font-size="14" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">/proc/devices</text>
+  <text x="415" y="856" font-size="13" font-weight="normal" fill="#444" text-anchor="start" xml:space="preserve">has the line &quot;254 fuart&quot;: major number 254 belongs to our driver (from alloc_chrdev_region).</text>
+  <text x="60" y="882" font-size="12.5" font-weight="normal" fill="#666" text-anchor="start" font-style="italic" xml:space="preserve">On the board, the same layout for a real device: /sys/devices/platform/ocp/…/4819c000.i2c/i2c-2/i2c-dev/i2c-2 and /dev/i2c-2.</text>
+</svg>
