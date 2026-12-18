@@ -53,7 +53,7 @@ Every line of code has a comment saying what it does.
 | [`fuart.c`](fuart.c) | **The kernel module** (`fuart.ko`): the simulated hardware, the file operations (`open`, `read`, `write`, `poll`, `ioctl`), and creating and removing devices. |
 | [`fuartctl.c`](fuartctl.c) | **The user-space tool**: one command per feature (`info`, `set`, `send`, `recv`, `stats`, `flush`), plus `test`, which checks everything. |
 | [`Makefile`](Makefile) | Builds both, for your PC or (with a cross compiler) for ARM. |
-| [`images/`](images/) | The two diagrams in this guide. [`diagrams/fuart_diagrams.py`](diagrams/fuart_diagrams.py) draws them. |
+| [`images/`](images/) | The four diagrams in this guide. [`diagrams/fuart_diagrams.py`](diagrams/fuart_diagrams.py) draws the two in sections 6 and 10, and [`diagrams/kernel_objects_diagrams.py`](diagrams/kernel_objects_diagrams.py) the two in section 4. |
 | [`qemu-test/`](qemu-test/) | The scripts that test fuart in a virtual machine, and the logs of the runs (see [section 8](#8-how-it-was-tested-and-what-testing-found)). |
 
 ## 2. Should a UART-like device be a character device?
@@ -108,6 +108,162 @@ header.
 5. After that, `read`, `write`, `poll` and `ioctl` on that file descriptor go
    straight to our functions: `ioctl(fd, cmd, arg)` becomes
    `fuart_ioctl(file, cmd, arg)`.
+
+### The kernel objects behind it
+
+![Kernel objects: how they fit together](images/kernel-objects.svg)
+
+Two parts of the kernel are involved, and fuart uses both:
+
+* **The driver model** keeps track of what hardware exists, how it's
+  connected, and which code handles it. It's what you see under `/sys`.
+* **The file interface** is how a program reaches the hardware. It's what
+  you see under `/dev`.
+
+| Name | What it is |
+| --- | --- |
+| `struct device` | The base object for anything the kernel knows about: its parent, its bus, its driver, its class. It's almost never used alone; it's built into a more specific type. |
+| **bus** | A kind of connection with a rule for pairing devices with drivers: `platform`, `i2c`, `spi`, `usb`, `pci`. |
+| **platform device** | A device on the **platform bus**, a software-only bus for hardware the kernel can't detect: the SoC's own blocks at fixed addresses (UARTs, I2C and SPI controllers, GPIO banks). They normally come from device tree nodes. `i2c_client`, `spi_device` and `usb_device` are the same idea on the other buses. |
+| **driver** | The code for one kind of device (`platform_driver`, `i2c_driver`, `spi_driver`). The bus pairs it with every matching device and calls its `probe()` once **for each one**. |
+| **class** | A grouping by **what** a device does, not how it's connected: `leds`, `gpio`, `tty`, `net`, `hwmon`. |
+| **class device** | A `struct device` that belongs to a class, made by `device_create()`. When it has a device number, devtmpfs makes the `/dev` file for it. |
+| **character device** | A `/dev` file whose `open`, `read`, `write` and `ioctl` go to a driver's `file_operations`. It holds only a major:minor number; in the kernel, `cdev_add()` connects that number to the driver. |
+| **module** | A `.ko` file of kernel code. Not the same as a driver: a module can hold several drivers, and a driver can be built into the kernel with no module. |
+
+Following fuart3 through the diagram:
+
+1. `platform_driver_register()` puts the driver on the platform bus, and
+   `platform_device_register_simple()` adds the device `fuart.3`.
+2. The bus sees that both are named `fuart` and calls `fuart_probe(fuart.3)`.
+3. `probe()` calls `cdev_add()` (number 254:3 now leads to `fuart_fops`)
+   and `device_create()` (the class device `fuart3`: child of `fuart.3`,
+   member of class `fuart`, number 254:3).
+4. devtmpfs makes `/dev/fuart3` from that number, and `open()` on it goes
+   from 254:3, to the `cdev`, to `fuart_open()`.
+
+### The folders in /sys
+
+![/sys: one real tree, two indexes](images/sysfs-layout.svg)
+
+Only `/sys/devices` holds the real directories, arranged by how each device
+is connected. `/sys/bus` and `/sys/class` are indexes: every entry in them is
+a shortcut (symlink) into `/sys/devices`. Each device's own `driver`,
+`device` and `subsystem` entries are shortcuts too. From the test run:
+
+```
+$ ls /sys/devices/platform/fuart.3 /sys/devices/platform/fuart.3/fuart/fuart3
+/sys/devices/platform/fuart.3:
+driver           fuart            subsystem
+driver_override  modalias         uevent
+
+/sys/devices/platform/fuart.3/fuart/fuart3:
+dev        device     subsystem  uevent
+$ for l in ...; do echo "$l -> $(readlink $l)"; done      # each shortcut, and where it points
+/sys/devices/platform/fuart.3/driver -> ../../../bus/platform/drivers/fuart
+/sys/devices/platform/fuart.3/subsystem -> ../../../bus/platform
+/sys/devices/platform/fuart.3/fuart/fuart3/device -> ../../../fuart.3
+/sys/devices/platform/fuart.3/fuart/fuart3/subsystem -> ../../../../../class/fuart
+/sys/bus/platform/devices/fuart.3 -> ../../../devices/platform/fuart.3
+/sys/bus/platform/drivers/fuart/fuart.3 -> ../../../../devices/platform/fuart.3
+/sys/class/fuart/fuart3 -> ../../devices/platform/fuart.3/fuart/fuart3
+```
+
+### Can a program open the `dev` file in /sys instead?
+
+No. It only holds the number as text. What sends `open()` to a driver is the
+**type** of the file, not where it is: when the kernel opens a file of type
+`c` (character device), it takes the major:minor number stored in it and
+looks up the `cdev`. The `dev` file in `/sys` is an ordinary read-only
+attribute, and sysfs can't hold device files at all.
+
+| | `/sys/class/fuart/fuart3/dev` | `/dev/fuart3` |
+| --- | --- | --- |
+| File type | A sysfs attribute (behaves like a plain text file) | A character special file |
+| `open()` reaches | sysfs's own code, which prints the number | `fuart_open()`, through `fuart_fops` |
+| `read()` returns | The text `254:3` | Whatever `fuart_read()` returns |
+| `write()` and `ioctl()` | Refused | `fuart_write()` and `fuart_ioctl()` |
+| Who uses it | devtmpfs and udev, to know which number to give `/dev/fuart3` | Programs |
+
+`fuartctl` opens its file for reading and writing, so on the `dev` file it
+fails at `open()` already. Opened read-only, the file would only give back
+the text.
+
+A device file also works outside `/dev`. `/dev` is only where devtmpfs puts
+them; `mknod` makes one anywhere, but the kernel won't open it on a file
+system mounted with the `nodev` option. From the test run (the test's `/tmp`
+is a plain folder in its RAM disk, not a separate mount):
+
+```
+$ ls -l /sys/class/fuart/fuart3/dev /dev/fuart3
+crw-------    1 0        0         254,   3 Jan  1 00:00 /dev/fuart3                  <- 'c': character device file
+-r--r--r--    1 0        0             4096 Jan  1 00:00 /sys/class/fuart/fuart3/dev   <- '-': ordinary file, read-only
+$ cat /sys/class/fuart/fuart3/dev
+254:3
+$ echo 1:1 > /sys/class/fuart/fuart3/dev; echo exit code $?
+/init: eval: line 12: can't create /sys/class/fuart/fuart3/dev: Permission denied
+exit code 1
+$ fuartctl /sys/class/fuart/fuart3/dev info; echo exit code $?
+/sys/class/fuart/fuart3/dev: Permission denied
+exit code 1
+$ mknod /tmp/myfuart c $(awk '$2=="fuart"{print $1}' /proc/devices) 3
+$ ls -l /tmp/myfuart
+crw-r--r--    1 0        0         254,   3 Jan  1 00:00 /tmp/myfuart
+$ fuartctl /tmp/myfuart info                       # reaches fuart3, like /dev/fuart3
+/tmp/myfuart: 9600 baud, 8N1, loopback on
+$ mkdir -p /mnt; mount -t tmpfs -o nodev tmpfs /mnt
+$ mknod /mnt/myfuart c $(awk '$2=="fuart"{print $1}' /proc/devices) 3
+$ fuartctl /mnt/myfuart info; echo exit code $?     # same number, but nodev: refused
+/mnt/myfuart: Permission denied
+exit code 1
+```
+
+| Part | Meaning |
+| --- | --- |
+| `mknod <path> c <major> <minor>` | Create a device file: `c` for character device, then the two numbers |
+| `$(awk '$2=="fuart"{print $1}' /proc/devices)` | fuart's major number, looked up in `/proc/devices` |
+| `mount -t tmpfs -o nodev tmpfs /mnt` | A RAM file system where the kernel refuses to open device files |
+
+On systemd systems `/tmp` is usually mounted with `nodev`; `findmnt /tmp`
+shows its options. Use another folder there.
+
+Sysfs files can talk to a driver in a different way. A driver can add its
+own attribute files under its device, such as
+`/sys/class/leds/<name>/brightness`. Reading or writing one calls the
+driver's `show()` or `store()` function, for one value as text. That is
+separate from `file_operations`, and has no `ioctl`. The `dev` file is one of
+these attributes, but it belongs to the driver core, not to fuart.
+
+### Does a driver have to create its own class?
+
+No. fuart creates one so that this guide shows every piece. Most drivers
+join a class that a kernel framework already owns, and the framework makes
+the `/dev` file:
+
+| Register with | Class you join | What you get |
+| --- | --- | --- |
+| `misc_register()` | `misc` | `/dev/<name>` with major 10. The simplest choice for a one-off device. |
+| The serial core: `uart_register_driver()` + `uart_add_one_port()` | `tty` | A real serial port, `/dev/ttyXXX`, that works with `stty`, `picocom` and OpenBMC's console server (section 2) |
+| `led_classdev_register()` | `leds` | `/sys/class/leds/<name>`, with no `/dev` file |
+| `hwmon_device_register_with_info()` | `hwmon` | Sensor files that phosphor-hwmon reads |
+| `gpiochip_add_data()` | `gpio` | `/dev/gpiochipN` |
+| `register_netdev()` | `net` | A network interface such as `eth1`, with no `/dev` file |
+
+With `misc_register()`, fuart would replace its class,
+`alloc_chrdev_region()`, `cdev_add()` and `device_create()` with one
+`struct miscdevice`. Its `file_operations` and ioctls would stay the same.
+
+What happens with no class at all:
+
+* `device_create()` refuses: Linux 6.18's `drivers/base/core.c` returns
+  `-ENODEV` when the class is `NULL`.
+* `cdev_add()` alone still works, but nothing creates `/dev/fuart3`
+  (devtmpfs makes a file only when a `struct device` with a number is
+  added), so you'd run `mknod` yourself, and there'd be no `/sys/class` entry
+  for programs and udev rules to find.
+
+Create your own class only for a new kind of device that no framework
+covers.
 
 ### How an ioctl number is built
 
@@ -419,9 +575,16 @@ runs, and it:
 1. loads fuart with `fake_count=4`;
 2. lists what was created;
 3. uses fuart3 alone;
-4. runs `fuartctl /dev/fuart3 test`;
-5. checks that the module can't be unloaded while a file is open;
-6. searches the kernel log for warnings.
+4. checks the `/sys` shortcuts, that the `dev` file in `/sys` doesn't lead
+   to the driver, and that a device file made with `mknod` does (outside
+   `/dev`, and not on a `nodev` file system);
+5. runs `fuartctl /dev/fuart3 test`;
+6. checks that the module can't be unloaded while a file is open;
+7. searches the kernel log for warnings.
+
+Step 4 was added later, for section 4's diagrams. It runs in the ARM
+fake-device run, which was repeated with it (both ARM runs were). The Ubuntu
+logs are from the earlier script, without step 4.
 
 | Run | Kernel | How | Log |
 | --- | --- | --- | --- |
@@ -444,13 +607,19 @@ extra warnings, and they compile with no warnings.
 
 All three kernels gave the same results:
 * all 12 self-tests passed, on fuart3 (and on fuart0 in the device-tree run);
-* the 200-byte round trip at 9600 baud took 210-218 ms on ARM and 208-209 ms
-  on Ubuntu, against 208 ms of real line time;
+* the 200-byte round trip at 9600 baud took 198-218 ms on ARM (over two test
+  sessions) and 208-209 ms on Ubuntu, against 208 ms of real line time. It
+  can come in under 208 ms because the first timer run after `write()`
+  counts all the line time since the previous run, up to 2 ticks (20 ms at
+  the test kernel's `HZ=100`), including time before the bytes were written;
 * 256 bytes sent into a full RX FIFO were counted as exactly 256 overruns;
 * while a file was open, the module's reference count was 2 and `rmmod`
   failed with "Resource temporarily unavailable". Once the file was closed
   it was 0, and `rmmod` succeeded. This is what `.owner = THIS_MODULE` in
   `fuart_fops` does.
+* step 4 (ARM): every shortcut in `/sys` pointed where
+  [the diagram](images/sysfs-layout.svg) shows, and the `dev` file and the
+  two `mknod` files behaved as section 4 describes.
 
 ### What testing found and fixed
 

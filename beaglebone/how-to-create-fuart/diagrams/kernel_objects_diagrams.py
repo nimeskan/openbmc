@@ -137,7 +137,7 @@ rows = [  # (indent, text, kind, comment, id, target)
  (3, 'subsystem', 'index', '→ /sys/bus/platform  (its bus)', None, None),
  (3, 'fuart/fuart3/', 'kobj', 'the class device (child of fuart.3)', 'cdev', None),
  (4, 'dev', 'file', 'contains "254:3"', 'devfile', None),
- (4, 'device', 'index', '→ ../../fuart.3  (its parent)', 'l_par', 'pdev'),
+ (4, 'device', 'index', '→ ../../../fuart.3  (its parent)', 'l_par', 'pdev'),
  (4, 'subsystem', 'index', '→ /sys/class/fuart  (its class)', None, None),
  (1, 'bus/platform/', None, 'index by bus type', None, None),
  (2, 'devices/', None, 'every device on this bus', None, None),

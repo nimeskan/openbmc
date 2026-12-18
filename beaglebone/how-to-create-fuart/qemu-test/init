@@ -43,6 +43,21 @@ if [ "$mode" = plain ]; then
 	run "fuartctl /dev/fuart0 info"
 	run "fuartctl /dev/fuart3 set 9600 7X1; echo exit code \$?"
 
+	section "4b. The /sys shortcuts, and the sysfs dev file vs /dev/fuart3"
+	run "ls /sys/devices/platform/fuart.3 /sys/devices/platform/fuart.3/fuart/fuart3"
+	run "for l in /sys/devices/platform/fuart.3/driver /sys/devices/platform/fuart.3/subsystem /sys/devices/platform/fuart.3/fuart/fuart3/device /sys/devices/platform/fuart.3/fuart/fuart3/subsystem /sys/bus/platform/devices/fuart.3 /sys/bus/platform/drivers/fuart/fuart.3 /sys/class/fuart/fuart3; do echo \"\$l -> \$(readlink \$l)\"; done"
+	run "ls -l /sys/class/fuart/fuart3/dev /dev/fuart3"      # '-' = ordinary file, 'c' = character device file
+	run "cat /sys/class/fuart/fuart3/dev"
+	run "echo 1:1 > /sys/class/fuart/fuart3/dev; echo exit code \$?"  # the dev file is read-only
+	run "fuartctl /sys/class/fuart/fuart3/dev info; echo exit code \$?"  # it doesn't lead to the driver
+	run "mknod /tmp/myfuart c \$(awk '\$2==\"fuart\"{print \$1}' /proc/devices) 3"  # our own device file for fuart3, outside /dev
+	run "ls -l /tmp/myfuart"
+	run "fuartctl /tmp/myfuart info"                     # reaches fuart3, like /dev/fuart3
+	run "mkdir -p /mnt; mount -t tmpfs -o nodev tmpfs /mnt"  # a file system mounted with nodev
+	run "mknod /mnt/myfuart c \$(awk '\$2==\"fuart\"{print \$1}' /proc/devices) 3"
+	run "fuartctl /mnt/myfuart info; echo exit code \$?"  # refused: nodev
+	run "rm /tmp/myfuart /mnt/myfuart; umount /mnt"
+
 	section "5. Full self-test on fuart3"
 	run "fuartctl /dev/fuart3 test"
 

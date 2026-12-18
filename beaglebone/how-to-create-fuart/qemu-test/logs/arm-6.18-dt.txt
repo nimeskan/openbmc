@@ -51,7 +51,7 @@ PASS  SET_CONFIG 9600 8N1 loopback is accepted
 PASS  FLUSH is accepted
 PASS  write() takes 200 bytes (they fit in the 256-byte TX FIFO)
 PASS  the 200 bytes come back unchanged through the loopback
-      took 210 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
+      took 198 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
 PASS  the transfer is paced by the baud rate, not instant
 PASS  SET_CONFIG with baud 1 is rejected with EINVAL
 PASS  SET_CONFIG with an unknown flag bit is rejected with EINVAL

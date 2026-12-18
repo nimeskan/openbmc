@@ -60,6 +60,45 @@ $ fuartctl /dev/fuart3 set 9600 7X1; echo exit code $?
 FUART_IOC_SET_CONFIG: Invalid argument
 exit code 1
 
+### 4b. The /sys shortcuts, and the sysfs dev file vs /dev/fuart3
+$ ls /sys/devices/platform/fuart.3 /sys/devices/platform/fuart.3/fuart/fuart3
+/sys/devices/platform/fuart.3:
+driver           fuart            subsystem
+driver_override  modalias         uevent
+
+/sys/devices/platform/fuart.3/fuart/fuart3:
+dev        device     subsystem  uevent
+$ for l in /sys/devices/platform/fuart.3/driver /sys/devices/platform/fuart.3/subsystem /sys/devices/platform/fuart.3/fuart/fuart3/device /sys/devices/platform/fuart.3/fuart/fuart3/subsystem /sys/bus/platform/devices/fuart.3 /sys/bus/platform/drivers/fuart/fuart.3 /sys/class/fuart/fuart3; do echo "$l -> $(readlink $l)"; done
+/sys/devices/platform/fuart.3/driver -> ../../../bus/platform/drivers/fuart
+/sys/devices/platform/fuart.3/subsystem -> ../../../bus/platform
+/sys/devices/platform/fuart.3/fuart/fuart3/device -> ../../../fuart.3
+/sys/devices/platform/fuart.3/fuart/fuart3/subsystem -> ../../../../../class/fuart
+/sys/bus/platform/devices/fuart.3 -> ../../../devices/platform/fuart.3
+/sys/bus/platform/drivers/fuart/fuart.3 -> ../../../../devices/platform/fuart.3
+/sys/class/fuart/fuart3 -> ../../devices/platform/fuart.3/fuart/fuart3
+$ ls -l /sys/class/fuart/fuart3/dev /dev/fuart3
+crw-------    1 0        0         254,   3 Jan  1 00:00 /dev/fuart3
+-r--r--r--    1 0        0             4096 Jan  1 00:00 /sys/class/fuart/fuart3/dev
+$ cat /sys/class/fuart/fuart3/dev
+254:3
+$ echo 1:1 > /sys/class/fuart/fuart3/dev; echo exit code $?
+/init: eval: line 12: can't create /sys/class/fuart/fuart3/dev: Permission denied
+exit code 1
+$ fuartctl /sys/class/fuart/fuart3/dev info; echo exit code $?
+/sys/class/fuart/fuart3/dev: Permission denied
+exit code 1
+$ mknod /tmp/myfuart c $(awk '$2=="fuart"{print $1}' /proc/devices) 3
+$ ls -l /tmp/myfuart
+crw-r--r--    1 0        0         254,   3 Jan  1 00:00 /tmp/myfuart
+$ fuartctl /tmp/myfuart info
+/tmp/myfuart: 9600 baud, 8N1, loopback on
+$ mkdir -p /mnt; mount -t tmpfs -o nodev tmpfs /mnt
+$ mknod /mnt/myfuart c $(awk '$2=="fuart"{print $1}' /proc/devices) 3
+$ fuartctl /mnt/myfuart info; echo exit code $?
+/mnt/myfuart: Permission denied
+exit code 1
+$ rm /tmp/myfuart /mnt/myfuart; umount /mnt
+
 ### 5. Full self-test on fuart3
 $ fuartctl /dev/fuart3 test
 PASS  GET_CONFIG returns the settings
@@ -67,7 +106,7 @@ PASS  SET_CONFIG 9600 8N1 loopback is accepted
 PASS  FLUSH is accepted
 PASS  write() takes 200 bytes (they fit in the 256-byte TX FIFO)
 PASS  the 200 bytes come back unchanged through the loopback
-      took 218 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
+      took 204 ms; 200 characters x 10 bits at 9600 baud is 208 ms of line time
 PASS  the transfer is paced by the baud rate, not instant
 PASS  SET_CONFIG with baud 1 is rejected with EINVAL
 PASS  SET_CONFIG with an unknown flag bit is rejected with EINVAL

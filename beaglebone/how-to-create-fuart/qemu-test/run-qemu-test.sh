@@ -29,7 +29,7 @@ BB=$WORK/busybox/usr/bin/busybox                     # where it ends up
 if [ ! -x "$BB" ]; then                              # not there yet?
 	mkdir -p "$WORK/busybox"                     # its own folder
 	curl -fL -o "$WORK/busybox/busybox-static.deb" \
-		http://ports.ubuntu.com/pool/main/b/busybox/busybox-static_1.37.0-7ubuntu1.1_armhf.deb  # Ubuntu's armhf package
+		http://ports.ubuntu.com/pool/main/b/busybox/busybox-static_1.37.0-7ubuntu1_armhf.deb  # Ubuntu's armhf package (the release build: update builds are deleted when replaced)
 	dpkg-deb -x "$WORK/busybox/busybox-static.deb" "$WORK/busybox"  # unpack it
 fi
 

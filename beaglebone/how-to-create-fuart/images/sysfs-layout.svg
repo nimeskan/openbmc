@@ -38,7 +38,7 @@
   <path d="M172,384 L190,384" stroke="#bbb" stroke-width="1.5" fill="none"/>
   <rect x="190" y="368" width="67.6" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
   <text x="198" y="386" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">device</text>
-  <text x="470" y="386" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ ../../fuart.3  (its parent)</text>
+  <text x="470" y="386" font-size="13" font-weight="normal" fill="#555" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">→ ../../../fuart.3  (its parent)</text>
   <path d="M172,418 L190,418" stroke="#bbb" stroke-width="1.5" fill="none"/>
   <rect x="190" y="402" width="93.39999999999999" height="26" rx="5" fill="#eef2f7" stroke="#5b6b80" stroke-width="1.5"/>
   <text x="198" y="420" font-size="14.5" font-weight="normal" fill="#222" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">subsystem</text>
@@ -84,8 +84,8 @@
   <path d="M172,600 L172,622" stroke="#bbb" stroke-width="1.5" fill="none"/>
   <path d="M104,668 L104,690" stroke="#bbb" stroke-width="1.5" fill="none"/>
   <path d="M138,702 L138,724" stroke="#bbb" stroke-width="1.5" fill="none"/>
-  <path d="M706,381 L900,381 L900,205 L609,205" fill="none" stroke="#8a4ad1" stroke-width="2" marker-end="url(#arr)"/>
-  <circle cx="706" cy="381" r="3.5" fill="#8a4ad1"/>
+  <path d="M730,381 L900,381 L900,205 L609,205" fill="none" stroke="#8a4ad1" stroke-width="2" marker-end="url(#arr)"/>
+  <circle cx="730" cy="381" r="3.5" fill="#8a4ad1"/>
   <path d="M722,517 L935,517 L935,209 L609,209" fill="none" stroke="#3a73c9" stroke-width="2" marker-end="url(#arr)"/>
   <circle cx="722" cy="517" r="3.5" fill="#3a73c9"/>
   <path d="M839,619 L970,619 L970,213 L609,213" fill="none" stroke="#2e9a4b" stroke-width="2" marker-end="url(#arr)"/>
