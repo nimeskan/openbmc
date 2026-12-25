@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * avsbus-spi0-am62.dtso: turns on SPI0 on the SK-AM62's 40-pin header (J3)
+ * for the AM13E230 AVSBus target.
+ *
+ * U-Boot applies it on top of ti/k3-am625-sk.dtb (uEnv.txt:
+ * "name_overlays=ti/avsbus-spi0-am62.dtbo"). Compile it with:
+ *
+ *   dtc -@ -I dts -O dtb -o avsbus-spi0-am62.dtbo avsbus-spi0-am62.dtso
+ *
+ * The pins (pad offsets from 0xf4000, mode 0 = the SPI function):
+ *   J3-23  SPI0_CLK  0x1bc  AVS_Clock out. The receiver must be on: the
+ *                           controller reads its own clock back. Pull-DOWN,
+ *                           so the line idles low (CPOL 0).
+ *   J3-19  SPI0_D0   0x1c0  AVS_MData out. Pull-up: idles high.
+ *   J3-21  SPI0_D1   0x1c4  AVS_SData in. Pull-up: with nothing connected it
+ *                           reads all ones.
+ *   J3-24  SPI0_CS0  0x1b4  not used: AVSBus has no chip select, so the pin
+ *                           is left alone.
+ * Pad bits (k3-pinctrl.h): 0x40000 = receiver on, 0x20000 = pull-up
+ * (0 = pull-down), 0x10000 = no pull, 0x4000 = Schmitt trigger input, and
+ * the low bits are the pin's function (0 = SPI). Each pin takes two numbers
+ * here, offset and value, not three as on the BeagleBone.
+ */
+/dts-v1/;
+/plugin/;
+
+&main_pmx0 {
+	avsbus_spi0_pins: avsbus-spi0-default-pins {
+		pinctrl-single,pins = <
+			0x1bc 0x44000	/* J3-23 SPI0_CLK: input on, pull-down */
+			0x1c0 0x20000	/* J3-19 SPI0_D0:  output, pull-up */
+			0x1c4 0x64000	/* J3-21 SPI0_D1:  input on, pull-up */
+		>;
+	};
+};
+
+&main_spi0 {
+	status = "okay";
+	pinctrl-names = "default";
+	pinctrl-0 = <&avsbus_spi0_pins>;
+	/* The header has the Raspberry Pi layout: pin 19 (D0) is the
+	 * controller's output, pin 21 (D1) its input. The driver's default
+	 * is the other way round. */
+	ti,pindir-d0-out-d1-in;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	/* No kernel driver matches this name; spidev is attached by hand
+	 * (driver_override). It becomes spi1.0 and /dev/spidev1.0: number 0
+	 * belongs to the board's flash chip. */
+	avsbus@0 {
+		compatible = "am62,am13e230-avsbus";
+		reg = <0>;
+		spi-max-frequency = <5000000>;
+		spi-cpha;	/* SPI mode 1: CPOL 0, CPHA 1 */
+	};
+};

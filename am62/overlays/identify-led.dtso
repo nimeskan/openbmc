@@ -1,0 +1,25 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * identify-led.dtso: gives Linux the SK-AM62's second user LED (LD11) under
+ * the name "identify". TI's device tree only describes the first one (LD1).
+ * LD11 hangs on line 23 (P27) of the I2C GPIO expander, "IO_EXP_TEST_LED".
+ *
+ * U-Boot applies it on top of ti/k3-am625-sk.dtb (uEnv.txt:
+ * "name_overlays=ti/identify-led.dtbo"). Compile it with:
+ *
+ *   dtc -@ -I dts -O dtb -o identify-led.dtbo identify-led.dtso
+ */
+/dts-v1/;
+/plugin/;
+
+&{/} {
+	identify-leds {
+		compatible = "gpio-leds";
+
+		identify {
+			label = "identify";
+			gpios = <&exp1 23 0>;	/* 0 = active high */
+			default-state = "off";
+		};
+	};
+};

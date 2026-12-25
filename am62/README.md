@@ -1,8 +1,8 @@
 # OpenBMC on the TI SK-AM62
 
 OpenBMC for the TI AM62x starter kit: how it's put together, how to get the
-image, and how to boot it. This folder is the SK-AM62 counterpart of
-[`beaglebone/`](../beaglebone/START-HERE.md).
+image, and how to boot it. This is the first guide of the folder;
+[`START-HERE.md`](START-HERE.md) lists the others in reading order.
 
 > **Status: not booted on a real board yet.** The configuration has been
 > checked with BitBake (see [section 8](#8-what-has-been-checked)). QEMU can't
@@ -129,10 +129,8 @@ board **unpowered**, set them for **SD card**:
 7. Find the address with `ip addr`, then open `https://<address>/` or
    `https://evb-am62.local/`, and log in with the same user and password.
 
-A direct cable to your PC works as with the BeagleBone; follow the
-[Ubuntu](../beaglebone/connecting-from-an-ubuntu-pc.md#b-direct-ethernet-cable-ubuntu--beaglebone-no-router)
-or [Windows](../beaglebone/connecting-from-a-windows-pc.md) guide and use
-`evb-am62.local` instead of `evb-beaglebone.local`.
+More on the console, a direct cable to your PC, SSH and Redfish:
+[`connecting-from-a-pc.md`](connecting-from-a-pc.md).
 
 ## 6. How it boots
 
@@ -150,12 +148,9 @@ of processor core take part:
 | 5 | `/boot/Image`, `/boot/dtb/ti/k3-am625-sk.dtb` | Cortex-A53 | Linux 6.18, then systemd and OpenBMC |
 
 **Changing U-Boot settings without rebuilding:** U-Boot reads a text file
-called `uEnv.txt` from the first partition, if there is one. For example, this
-line applies a device tree overlay stored in `/boot/dtb/ti/`:
-
-```
-name_overlays=ti/my-overlay.dtbo
-```
+called `uEnv.txt` from the first partition, if there is one. That's how device
+tree overlays are added: see
+[`device-tree-overlays.md`](device-tree-overlays.md).
 
 ## 7. How the support is built
 
@@ -166,8 +161,9 @@ small machine layer under `meta-evb`. No existing OpenBMC file was changed.
 | --- | --- |
 | [`upstream-layers/meta-ti/`](../upstream-layers/meta-ti/), and the `meta-ti` shortcut | TI's official Yocto layer, unmodified (branch `wrynose`; the exact commit is in its `IMPORT` file) |
 | [`meta-evb/meta-evb-ti/meta-evb-am62/`](../meta-evb/meta-evb-ti/meta-evb-am62/) | The OpenBMC machine layer for this board |
-| [`…/conf/machine/evb-am62.conf`](../meta-evb/meta-evb-ti/meta-evb-am62/conf/machine/evb-am62.conf) | **The machine.** Takes TI's `am62xx-evm` and OpenBMC's evaluation-board settings, and leaves out display, sound and PCI |
+| [`…/conf/machine/evb-am62.conf`](../meta-evb/meta-evb-ti/meta-evb-am62/conf/machine/evb-am62.conf) | **The machine.** Takes TI's `am62xx-evm` and OpenBMC's evaluation-board settings, leaves out display, sound and PCI, and installs the kernel's modules |
 | [`…/conf/machine/evb-am62-k3r5.conf`](../meta-evb/meta-evb-ti/meta-evb-am62/conf/machine/evb-am62-k3r5.conf) | The same board seen from its R5 core. BitBake uses it by itself to build `tiboot3.bin` |
+| [`…/recipes-phosphor/inventory/`](../meta-evb/meta-evb-ti/meta-evb-am62/recipes-phosphor/inventory/) | Links the board's own sensors to the chassis, so Redfish can list them |
 | [`…/conf/templates/default/`](../meta-evb/meta-evb-ti/meta-evb-am62/conf/templates/default/) | The starting configuration `. setup evb-am62` copies into a new build folder |
 | [`.github/workflows/build-am62.yml`](../.github/workflows/build-am62.yml) | The cloud build: Actions tab → *Build SK-AM62 image* → *Run workflow* |
 | [`make-gp-image.sh`](make-gp-image.sh) | Makes the GP image from the normal one by swapping `tiboot3.bin` |
@@ -206,6 +202,7 @@ D=deploy-ti/images/evb-am62
 | Dry run of the whole image (`bitbake -n obmc-phosphor-image`) | All 8,392 tasks resolve, including the R5 boot stage; no display or GPU packages |
 | `make-gp-image.sh` on a small made-up card image | Swaps `tiboot3.bin` and leaves the other files alone |
 | U-Boot's source: do `tispl.bin` and `u-boot.img` work on both chip types? | Yes. On a GP chip it skips the signature in front of them. |
+| The sensor links, and kernel modules in the image | Added after the first build started. Not in an image yet. |
 | A complete image build | Not finished yet |
 | Booting on a board | Not done yet |
 
@@ -231,11 +228,11 @@ Delete `tiboot3.bin`, make a copy of `tiboot3-am62x-gp-evm.bin` (GP) or
 video or PECI, so KVM, POST codes and host power control stay empty.
 
 **No firmware update from the web UI yet.** This first image is a plain SD card
-image with one writable system partition. The board has 16 GB of eMMC (32 GB on
-the SK-AM62B), so it can use OpenBMC's standard two-copy eMMC layout
-(`phosphor-mmc`), which is what makes the web UI's Firmware page work. That is
-the next step once this image boots.
+image with one writable system partition. The board's eMMC can hold OpenBMC's
+standard two-copy layout, which is what makes the web UI's Firmware page work.
+The plan is in
+[`running-from-the-emmc.md`](running-from-the-emmc.md#7-firmware-updates-from-the-web-ui-the-plan).
 
-**Sensors.** The 40-pin header has the Raspberry Pi layout, with 3.3 V signals.
-The PMBus and AVSBus guides need their pins, bus numbers and overlay changed for
-this board. That comes after the first boot too.
+**Sensors, LEDs and GPIO** need a few files of your own at first. The guides in
+[`START-HERE.md`](START-HERE.md) go through them. Once they're proven on a board,
+they can be built into the image.

@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: Apache-2.0
+/*
+ * board-sensors.dtso: tells Linux about the sensor chips already fitted on
+ * the SK-AM62, which TI's device tree leaves out. All sit on I2C1.
+ *
+ * U-Boot applies it on top of ti/k3-am625-sk.dtb (uEnv.txt:
+ * "name_overlays=ti/board-sensors.dtbo"). Compile it with:
+ *
+ *   dtc -@ -I dts -O dtb -o board-sensors.dtbo board-sensors.dtso
+ *
+ * Addresses and the 10 mOhm shunts: TI SPRUJ40F, tables 2-17 to 2-19 and 2-31.
+ * Only the chips with the same address on every board from revision E2 on are
+ * listed. VDDA_1V8 and VDD_DDR4 are at 0x4e/0x46 (E2) or 0x4d/0x47 (E3, A, B).
+ */
+/dts-v1/;
+/plugin/;
+
+&main_i2c1 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	temperature-sensor@48 {
+		compatible = "ti,tmp100";
+		reg = <0x48>;
+	};
+
+	temperature-sensor@49 {
+		compatible = "ti,tmp100";
+		reg = <0x49>;
+	};
+
+	power-sensor@40 {
+		compatible = "ti,ina231";
+		reg = <0x40>;
+		shunt-resistor = <10000>;	/* VDD_CORE, in micro-ohms */
+	};
+
+	power-sensor@41 {
+		compatible = "ti,ina231";
+		reg = <0x41>;
+		shunt-resistor = <10000>;	/* VDDR_CORE */
+	};
+
+	power-sensor@45 {
+		compatible = "ti,ina231";
+		reg = <0x45>;
+		shunt-resistor = <10000>;	/* SoC_DVDD1V8 */
+	};
+
+	power-sensor@4c {
+		compatible = "ti,ina231";
+		reg = <0x4c>;
+		shunt-resistor = <10000>;	/* SoC_DVDD3V3 */
+	};
+};
