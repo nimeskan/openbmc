@@ -3,6 +3,9 @@
 This folder has several documents. This page tells you which to read first,
 what each one is for, and what you can leave for later.
 
+> **Have a TI SK-AM62 board instead?** Its guide is in
+> [`../am62/`](../am62/README.md).
+
 ## Read these, in this order
 
 > **New to all of this?** Read

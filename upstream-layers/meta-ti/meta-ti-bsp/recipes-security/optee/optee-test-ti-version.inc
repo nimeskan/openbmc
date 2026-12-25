@@ -1,0 +1,4 @@
+FILESEXTRAPATHS:prepend := "${THISDIR}/optee-test:"
+
+PV = "4.11.0+git"
+SRCREV = "179740b43809069ee567d58ebd8e0f85ef8168e2"

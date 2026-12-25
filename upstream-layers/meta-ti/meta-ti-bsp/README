@@ -1,0 +1,34 @@
+The official OpenEmbedded/Yocto BSP layer for Texas Instruments platforms.
+
+The source repository is hosted at https://git.yoctoproject.org/meta-ti
+
+
+This layer depends on:
+
+URI: https://git.openembedded.org/openembedded-core
+branch: wrynose
+revision: HEAD
+layers: meta
+
+URI: https://git.yoctoproject.org/meta-arm
+branch: wrynose
+revision: HEAD
+layers: meta-arm
+
+
+The base BSP part of meta-ti should work with different OpenEmbedded/Yocto
+distributions and layer stacks, such as:
+distro-less (only with OE-Core), with Yocto/Poky, with Angstrom or Arago.
+
+Please follow the recommended setup procedures of your OE distribution.
+
+
+Send pull requests, patches, comments or questions to:
+meta-ti@lists.yoctoproject.org
+
+Please note - meta-ti mailing list requires subscription for posting:
+https://lists.yoctoproject.org/g/meta-ti
+
+Maintainers:
+Ryan Eatmon <reatmon@ti.com>
+Denys Dmytriyenko <denys@konsulko.com>
