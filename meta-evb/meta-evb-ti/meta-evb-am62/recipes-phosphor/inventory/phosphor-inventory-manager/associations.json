@@ -1,0 +1,29 @@
+[
+    {
+        "path": "system/chassis",
+        "endpoints": [
+            {
+                "types": {
+                    "fType": "all_sensors",
+                    "rType": "chassis"
+                },
+                "paths": [
+                    "/xyz/openbmc_project/sensors/temperature/Board_Temp_1",
+                    "/xyz/openbmc_project/sensors/temperature/Board_Temp_2",
+                    "/xyz/openbmc_project/sensors/voltage/VDD_CORE",
+                    "/xyz/openbmc_project/sensors/voltage/VDDR_CORE",
+                    "/xyz/openbmc_project/sensors/voltage/SOC_1V8",
+                    "/xyz/openbmc_project/sensors/voltage/SOC_3V3",
+                    "/xyz/openbmc_project/sensors/current/VDD_CORE",
+                    "/xyz/openbmc_project/sensors/current/VDDR_CORE",
+                    "/xyz/openbmc_project/sensors/current/SOC_1V8",
+                    "/xyz/openbmc_project/sensors/current/SOC_3V3",
+                    "/xyz/openbmc_project/sensors/power/VDD_CORE",
+                    "/xyz/openbmc_project/sensors/power/VDDR_CORE",
+                    "/xyz/openbmc_project/sensors/power/SOC_1V8",
+                    "/xyz/openbmc_project/sensors/power/SOC_3V3"
+                ]
+            }
+        ]
+    }
+]
