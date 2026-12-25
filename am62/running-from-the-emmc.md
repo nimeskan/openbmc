@@ -72,6 +72,10 @@ umount /mnt/boot
 Before the `dd` commands, check in the `ls -l` output that `tiboot3.bin` is
 smaller than 524288 bytes and `tispl.bin` smaller than 2097152, so that neither
 runs into the next one.
+(In our build they are about 307,000 and 1,337,000 bytes, so both fit. With
+`u-boot.img` the three end just below 4 MiB, the smallest boot area to expect;
+`cat /sys/block/mmcblk0boot0/size` shows yours in sectors and must be at least
+8192.)
 
 ## 4. Tell the eMMC to start from its boot area (once)
 

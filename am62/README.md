@@ -202,6 +202,7 @@ D=deploy-ti/images/evb-am62
 | Dry run of the whole image (`bitbake -n obmc-phosphor-image`) | All 8,392 tasks resolve, including the R5 boot stage; no display or GPU packages |
 | `make-gp-image.sh` on a small made-up card image | Swaps `tiboot3.bin` and leaves the other files alone |
 | U-Boot's source: do `tispl.bin` and `u-boot.img` work on both chip types? | Yes. On a GP chip it skips the signature in front of them. |
+| Building only the boot loaders (`tiboot3.bin`, `tispl.bin`, `u-boot.img`) | Built without errors, for GP and HS-FS. U-Boot's built-in settings match this guide: SD card first, console on `ttyS2`, `uEnv.txt` is read. |
 | The sensor links, and kernel modules in the image | Added after the first build started. Not in an image yet. |
 | A complete image build | Not finished yet |
 | Booting on a board | Not done yet |
