@@ -9,9 +9,12 @@ they stay in that guide.
 > **First draft. What has been checked:**
 > * the driver compiles for this board, and its 60 protocol checks pass as a
 >   64-bit ARM program (in an emulator);
-> * the pins, bus and speed, against this kernel's device tree and TI's guide.
+> * the pins, bus and speed, against this kernel's device tree and TI's guide;
+> * the build commands in section 3, and the chassis step: on the released
+>   image in a virtual machine, the driver ran with its simulated device and
+>   the sensor showed up in Redfish.
 >
-> **Not yet:** running on the board, with or without the LaunchPad.
+> **Not yet:** the real board and the real LaunchPad.
 
 ## 1. Wire it
 

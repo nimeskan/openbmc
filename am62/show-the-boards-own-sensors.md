@@ -11,10 +11,12 @@ except a small device tree overlay.
 >   in QEMU, reading files that stood in for a TMP100 and an INA231. The
 >   voltage, current, power and temperature came out with the right names and
 >   units, Redfish showed them, and crossing the warning limit turned the
->   sensor's health to `Warning`.
+>   sensor's health to `Warning`;
+> * the chassis step and the chassis's sensor list in section 4, on the
+>   released SK-AM62 image in a virtual machine, with a stand-in for
+>   `Board_Temp_1`.
 >
-> **Not yet:** the real chips, the automatic start in section 3, and the
-> chassis list in section 4 (it needs an image built after 25 December 2026).
+> **Not yet:** the real chips, and the automatic start in section 3.
 
 ## What's on the board
 

@@ -7,7 +7,9 @@
 
 > **First draft.** Checked: the overlay against this kernel's device tree, the
 > LED names against the source of OpenBMC's LED program, and that the C program
-> compiles for this board. Not yet tried on a board.
+> compiles for this board. In a virtual machine with the released image, the LED
+> configuration loads, the identify switch works in Redfish, and the boot fix in
+> 1c works. No LED or pin on a real board has been tried.
 
 ## The two user LEDs
 
@@ -84,9 +86,9 @@ systemctl restart xyz.openbmc_project.LED.GroupManager.service
 | `enclosure_identify_blink` | LD11 | Identify is on: blinks once a second |
 | `bmc_booted` | LD1 | OpenBMC has finished booting: a short flash each second instead of the double heartbeat |
 
-**`bmc_booted` may never come on.** On the BeagleBone, the boot waits forever
-for a power controller the board doesn't have. This board has none either, so
-expect the same, and the same fix:
+**`bmc_booted` needs one more step.** The boot waits forever for a power
+controller this board doesn't have, just as on the BeagleBone. The fix is the
+same:
 
 ```sh
 systemctl list-jobs                 # is anything still waiting?

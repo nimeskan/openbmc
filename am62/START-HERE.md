@@ -1,7 +1,7 @@
 # SK-AM62: what to read, and in what order
 
-> **All of these are first drafts.** They were written before the first image
-> had booted on a board. Each guide says at the top what has been checked and
+> **All of these are first drafts.** The image has booted in a
+> virtual machine, but not on a real board yet. Each guide says at the top what has been checked and
 > what hasn't. When something on your board differs, note what it prints, and
 > the guide gets corrected.
 

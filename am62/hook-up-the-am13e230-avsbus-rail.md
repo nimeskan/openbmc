@@ -13,9 +13,12 @@ module, so you skip building one from the kernel source.
 >   the three pins, the direction setting and the device;
 > * the driver compiles for this board, and its 133 protocol checks pass as a
 >   64-bit ARM program (in an emulator);
-> * the bus number and pin directions, against the kernel's source.
+> * the bus number and pin directions, against the kernel's source;
+> * the build commands in section 4, and `modprobe spidev`: on the released
+>   image in a virtual machine, the driver ran with its simulated rail and both
+>   sensors showed up in Redfish.
 >
-> **Not yet:** running on the board, with or without the LaunchPad.
+> **Not yet:** the real board and the real LaunchPad.
 
 ## 1. Wire it
 

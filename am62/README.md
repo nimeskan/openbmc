@@ -203,9 +203,10 @@ D=deploy-ti/images/evb-am62
 | `make-gp-image.sh` on a small made-up card image | Swaps `tiboot3.bin` and leaves the other files alone |
 | U-Boot's source: do `tispl.bin` and `u-boot.img` work on both chip types? | Yes. On a GP chip it skips the signature in front of them. |
 | Building only the boot loaders (`tiboot3.bin`, `tispl.bin`, `u-boot.img`) | Built without errors, for GP and HS-FS. U-Boot's built-in settings match this guide: SD card first, console on `ttyS2`, `uEnv.txt` is read. |
-| The sensor links, and kernel modules in the image | Added after the first build started. Not in an image yet. |
-| A complete image build | Not finished yet |
-| Booting on a board | Not done yet |
+| A complete image build | Done: release [`am62-20261226-0515`](https://github.com/nimeskan/openbmc/releases/tag/am62-20261226-0515), all 8,392 tasks |
+| What's in that image | Checksums match. The GP image has the GP `tiboot3.bin`, the other one the HS-FS one. Kernel, `k3-am625-sk.dtb`, the sensor, SPI and `spidev` modules and the sensor list are there. |
+| Its kernel and root filesystem in a 64-bit virtual machine (QEMU `virt`) | Boots. SSH, web UI and Redfish work. This doesn't test U-Boot, the switches or the board's own hardware. |
+| Booting on a real board | Not done yet |
 
 ## 9. Troubleshooting
 
