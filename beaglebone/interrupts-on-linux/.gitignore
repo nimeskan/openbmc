@@ -1,0 +1,8 @@
+# what building the modules leaves behind
+*.ko
+*.o
+*.mod
+*.mod.c
+.*.cmd
+Module.symvers
+modules.order
