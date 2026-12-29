@@ -1,0 +1,60 @@
+$ dmesg -n 1; insmod /gpio-wire.ko; insmod /irqdemo.ko chip=gpio-wire count=100; sleep 3; grep -E 'CPU0|irqdemo' /proc/interrupts; ps | grep 'irqdem[o]'; dmesg | grep irqdemo: ; rmmod irqdemo
+           CPU0       
+ 23:        100 gpio-wire  28 Edge      irqdemo
+   73 root         0 SW   [irq/23-irqdemo]
+   74 root         0 SW   [irqdemo]
+irqdemo: gpio-wire pin 17 -> pin 28, Linux irq 23
+irqdemo: 100 interrupts, block_us=0
+irqdemo: hard handler      min    77.7  avg   162.1  max   331.6 us
+irqdemo: threaded handler  min   232.7  avg   368.3  max   690.0 us
+irqdemo: work item         min   297.3  avg  1031.1  max 56591.6 us
+
+$ dmesg -c > /dev/null; insmod /irqdemo.ko chip=gpio-wire count=50 block_us=2000; sleep 2; dmesg | grep irqdemo: ; rmmod irqdemo
+irqdemo: gpio-wire pin 17 -> pin 28, Linux irq 23
+irqdemo: 50 interrupts, block_us=2000
+irqdemo: hard handler      min  2072.3  avg  2111.6  max  2282.6 us
+irqdemo: threaded handler  min  2211.8  avg  2342.8  max  2683.0 us
+irqdemo: work item         min  2280.1  avg  4511.2  max 107027.0 us
+
+$ dmesg -c > /dev/null; insmod /irqdemo.ko chip=gpio-wire in=27; sleep 2; dmesg | grep irqdemo: ; rmmod irqdemo; insmod /irqdemo.ko chip=nosuch; insmod /irqdemo.ko chip=gpio-wire in=99
+irqdemo: gpio-wire pin 17 -> pin 27, Linux irq 24
+irqdemo: no interrupt arrived. Is the wire in place?
+insmod: ERROR: could not insert module /irqdemo.ko: No such device
+insmod: ERROR: could not insert module /irqdemo.ko: Invalid parameters
+
+$ gpiomon --num-events=2 --rising-edge gpiochip0 28 & sleep 1; for i in 1 2; do gpioset gpiochip0 17=1; gpioset gpiochip0 17=0; done; sleep 1
+[1] 100
+event:  RISING EDGE offset: 28 timestamp: [      11.000000000]
+event:  RISING EDGE offset: 28 timestamp: [      13.000000000]
+
+$ cd /sys/kernel/tracing; echo 0 > tracing_on; echo pl011_int pl011_fifo_to_tty tty_flip_buffer_push flush_to_ldisc n_tty_receive_buf2 generic_handle_domain_irq handle_fasteoi_irq __handle_irq_event_percpu > set_ftrace_filter; echo function > current_tracer; echo > trace; { echo 1 > tracing_on; read x; echo 0 > tracing_on; }; grep -v '^#' trace | grep -B3 -A6 pl011_int
+          <idle>-0       [000] d.h1.    15.774858: generic_handle_domain_irq <-gic_handle_irq
+          <idle>-0       [000] d.h1.    15.775016: handle_fasteoi_irq <-handle_irq_desc
+          <idle>-0       [000] d.h1.    15.775109: __handle_irq_event_percpu <-handle_irq_event_percpu
+          <idle>-0       [000] d.h1.    15.775182: pl011_int <-__handle_irq_event_percpu
+          <idle>-0       [000] d.h2.    15.775681: pl011_fifo_to_tty <-pl011_int
+          <idle>-0       [000] d.h1.    15.776362: tty_flip_buffer_push <-pl011_int
+    kworker/u4:1-13      [000] .....    15.776979: flush_to_ldisc <-process_scheduled_works
+    kworker/u4:1-13      [000] .....    15.777019: n_tty_receive_buf2 <-tty_port_default_receive_buf
+
+$ echo pl011_int > set_ftrace_filter; echo 1 > options/func_stack_trace; echo > trace; { echo 1 > tracing_on; read x; echo 0 > tracing_on; }; grep -v '^#' trace
+          <idle>-0       [000] d.h1.    17.363134: pl011_int <-__handle_irq_event_percpu
+          <idle>-0       [000] d.h1.    17.363540: <stack trace>
+ => pl011_int
+ => __handle_irq_event_percpu
+ => handle_irq_event_percpu
+ => handle_irq_event
+ => handle_fasteoi_irq
+ => handle_irq_desc
+ => gic_handle_irq
+ => generic_handle_arch_irq
+ => __irq_svc
+ => default_idle_call
+ => do_idle
+ => cpu_startup_entry
+ => rest_init
+ => start_kernel
+
+$ echo 0 > options/func_stack_trace; echo nop > current_tracer; echo > set_ftrace_filter; dmesg | grep -icE 'warning|oops|bug:'
+0
+

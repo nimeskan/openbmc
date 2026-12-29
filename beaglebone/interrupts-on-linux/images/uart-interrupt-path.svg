@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 1182" font-family="Helvetica, Arial, sans-serif">
+<title>The path of one UART interrupt, with the file each step lives in</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1150" height="1182" fill="#fff"/>
+<text x="30" y="40" font-size="23" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">One UART interrupt, from the pin to your program</text>
+<text x="30" y="64" font-size="13.5" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">Each box is one step. The file it lives in is on the right.</text>
+<rect x="30" y="80" width="18" height="14" rx="3" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="55" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">hardware</text>
+<rect x="134" y="80" width="18" height="14" rx="3" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+<text x="159" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kernel assembly</text>
+<rect x="287" y="80" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="312" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kernel, shared by all interrupts</text>
+<rect x="559" y="80" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="584" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">UART driver</text>
+<rect x="684" y="80" width="18" height="14" rx="3" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="709" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">threads (interrupts on)</text>
+<rect x="190" y="112" width="540" height="52" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="460.0" y="134.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">1. UART0 FIFO reaches 48 bytes</text>
+<text x="460.0" y="152.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">or bytes have waited about 4 character times</text>
+<text x="755" y="143.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">0x44e09000</text>
+<path d="M460,164 L460,181" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="182" width="540" height="52" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="460.0" y="204.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">2. INTC input 72</text>
+<text x="460.0" y="222.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">not masked: number goes to INTC_SIR, CPU IRQ line goes active</text>
+<text x="755" y="213.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">0x48200000</text>
+<path d="M460,234 L460,251" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="252" width="540" height="52" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="460.0" y="274.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">3. Cortex-A8 takes the exception</text>
+<text x="460.0" y="292.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">IRQ mode, interrupts off, jump to 0xffff0018</text>
+<text x="755" y="283.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve"></text>
+<path d="M460,304 L460,321" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="322" width="540" height="52" rx="8" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+<text x="460.0" y="344.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">4. vector slot -&gt; vector_irq</text>
+<text x="460.0" y="362.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">saves 3 words, switches to SVC mode</text>
+<text x="755" y="353.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">arch/arm/kernel/entry-armv.S</text>
+<path d="M460,374 L460,391" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="392" width="540" height="52" rx="8" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+<text x="460.0" y="414.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">5. __irq_svc or __irq_usr</text>
+<text x="460.0" y="432.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">saves all registers, switches to the interrupt stack</text>
+<text x="755" y="423.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">arch/arm/kernel/entry-armv.S</text>
+<path d="M460,444 L460,461" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="462" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="484.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">6. generic_handle_arch_irq()</text>
+<text x="460.0" y="502.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">&quot;we are in an interrupt now&quot;, then calls the controller&#x27;s function</text>
+<text x="755" y="493.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">kernel/irq/handle.c</text>
+<path d="M460,514 L460,531" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="532" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="554.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">7. omap_intc_handle_irq()</text>
+<text x="460.0" y="572.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reads INTC_SIR: 72</text>
+<text x="755" y="563.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/irqchip/irq-omap-intc.c</text>
+<path d="M460,584 L460,601" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="602" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="624.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">8. generic_handle_domain_irq()</text>
+<text x="460.0" y="642.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">hardware number 72 -&gt; its struct irq_desc</text>
+<text x="755" y="633.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">kernel/irq/irqdesc.c</text>
+<path d="M460,654 L460,671" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="672" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="694.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">9. handle_level_irq()</text>
+<text x="460.0" y="712.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">masks input 72 and acknowledges the INTC</text>
+<text x="755" y="703.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">kernel/irq/chip.c</text>
+<path d="M460,724 L460,741" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="742" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="764.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">10. __handle_irq_event_percpu()</text>
+<text x="460.0" y="782.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">calls every handler registered on this interrupt</text>
+<text x="755" y="773.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">kernel/irq/handle.c</text>
+<path d="M460,794 L460,811" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="812" width="540" height="52" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="460.0" y="834.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">11. omap8250_irq()</text>
+<text x="460.0" y="852.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">the handler: which event was it?</text>
+<text x="755" y="843.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/tty/serial/8250/8250_omap.c</text>
+<path d="M460,864 L460,881" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="882" width="540" height="52" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="460.0" y="904.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">12. serial8250_rx_chars()</text>
+<text x="460.0" y="922.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reads bytes until the FIFO is empty, queues the next stage</text>
+<text x="755" y="913.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/tty/serial/8250/8250_port.c</text>
+<path d="M460,934 L460,951" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="952" width="540" height="52" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="460.0" y="974.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">13. back up: unmask 72, run softirqs, return</text>
+<text x="460.0" y="992.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts are on during softirqs and after the return</text>
+<text x="755" y="983.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">chip.c, softirq.c, entry-armv.S</text>
+<path d="M460,1004 L460,1021" fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+<rect x="190" y="1022" width="540" height="52" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="460.0" y="1044.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">14. kworker thread: flush_to_ldisc()</text>
+<text x="460.0" y="1062.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">moves the bytes into the terminal layer (n_tty)</text>
+<text x="755" y="1053.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/tty/tty_buffer.c</text>
+<path d="M460,1074 L460,1091" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="190" y="1092" width="540" height="52" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="460.0" y="1123.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">15. your program: read() returns</text>
+<text x="755" y="1123.0" font-size="13" font-weight="normal" fill="#333" text-anchor="start" font-family="Menlo, Consolas, monospace" xml:space="preserve">drivers/tty/n_tty.c</text>
+<path d="M172,252 H160 V1004 H172" fill="none" stroke="#c94a4a" stroke-width="2.5"/>
+<text x="148" y="612.0" font-size="14" font-weight="bold" fill="#c94a4a" text-anchor="end" xml:space="preserve">interrupts off</text>
+<text x="148" y="632.0" font-size="13" font-weight="normal" fill="#c94a4a" text-anchor="end" xml:space="preserve">on this CPU</text>
+</svg>

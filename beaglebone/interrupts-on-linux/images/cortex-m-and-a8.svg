@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 640" font-family="Helvetica, Arial, sans-serif">
+<title>Interrupt dispatch on a Cortex-M and on the BeagleBone</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1100" height="640" fill="#fff"/>
+<text x="30" y="40" font-size="23" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">Who finds the handler?</text>
+<text x="30" y="64" font-size="13.5" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">Left: the hardware does. Right: the hardware gets as far as one address, and software does the rest.</text>
+<rect x="30" y="80" width="18" height="14" rx="3" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="55" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">hardware</text>
+<rect x="134" y="80" width="18" height="14" rx="3" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+<text x="159" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kernel assembly</text>
+<rect x="287" y="80" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="312" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kernel C code</text>
+<rect x="426" y="80" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="451" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">the handler</text>
+<text x="255" y="132" font-size="17" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Cortex-M (your MCUs)</text>
+<text x="800" y="132" font-size="17" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Cortex-A8 on the BeagleBone (Linux)</text>
+<line x1="510" y1="112" x2="510" y2="615" stroke="#ccc" stroke-width="2" stroke-dasharray="5 5"/>
+<rect x="40" y="150" width="98" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="89.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART0</text>
+<path d="M89,188 L89,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="150" width="110" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="615.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART0</text>
+<path d="M615,188 L615,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="150" y="150" width="98" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="199.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART1</text>
+<path d="M199,188 L199,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="685" y="150" width="110" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="740.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART1</text>
+<path d="M740,188 L740,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="260" y="150" width="98" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="309.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">TIMER</text>
+<path d="M309,188 L309,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="810" y="150" width="110" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="865.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">TIMER</text>
+<path d="M865,188 L865,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="370" y="150" width="98" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="419.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO</text>
+<path d="M419,188 L419,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="935" y="150" width="110" height="38" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="990.0" y="174.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO</text>
+<path d="M990,188 L990,222" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="40" y="224" width="428" height="62" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="254.0" y="242.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">NVIC</text>
+<text x="254.0" y="260.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">picks the highest priority, saves 8 registers,</text>
+<text x="254.0" y="278.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reads that interrupt&#x27;s own slot in the vector table</text>
+<path d="M89,286 L89,360" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="37" y="362" width="104" height="44" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="89.0" y="389.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART0_IRQ</text>
+<path d="M199,286 L199,360" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="147" y="362" width="104" height="44" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="199.0" y="389.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">UART1_IRQ</text>
+<path d="M309,286 L309,360" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="257" y="362" width="104" height="44" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="309.0" y="389.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">TIMER_IRQ</text>
+<path d="M419,286 L419,360" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="367" y="362" width="104" height="44" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="419.0" y="389.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO_IRQ</text>
+<text x="255" y="436" font-size="13" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">One wire and one table slot per interrupt.</text>
+<text x="255" y="458" font-size="13" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">An interrupt with a higher priority can interrupt a running handler.</text>
+<rect x="560" y="224" width="485" height="62" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="802.5" y="242.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">INTC (interrupt controller, 128 inputs)</text>
+<text x="802.5" y="260.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">picks one and puts its number in the register INTC_SIR,</text>
+<text x="802.5" y="278.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">then raises the CPU&#x27;s one IRQ input</text>
+<path d="M802,286 L802,318" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="815" y="306" font-size="12.5" font-weight="normal" fill="#444" text-anchor="start" xml:space="preserve">one wire: IRQ</text>
+<rect x="560" y="320" width="485" height="44" rx="8" fill="#fff4e0" stroke="#d48a00" stroke-width="2"/>
+<text x="802.5" y="338.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">one entry point for all: vector_irq</text>
+<text x="802.5" y="356.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">software saves the registers</text>
+<path d="M802,364 L802,392" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="394" width="485" height="44" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="802.5" y="412.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">omap_intc_handle_irq()</text>
+<text x="802.5" y="430.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reads INTC_SIR: &quot;72&quot;</text>
+<path d="M802,438 L802,466" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="468" width="485" height="44" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="802.5" y="486.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">the kernel&#x27;s table of interrupts</text>
+<text x="802.5" y="504.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">entry for 72 -&gt; the function that the driver registered</text>
+<path d="M802,512 L802,540" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="560" y="542" width="485" height="44" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="802.5" y="560.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">omap8250_irq()</text>
+<text x="802.5" y="578.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">the UART driver&#x27;s handler</text>
+<text x="802" y="612" font-size="13" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">No other interrupt can run until this one has finished.</text>
+</svg>

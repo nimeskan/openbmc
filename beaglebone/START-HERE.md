@@ -81,6 +81,13 @@ what each one is for, and what you can leave for later.
   ARM and on Ubuntu's kernels, and it shows where register addresses,
   interrupts and the device tree come in for real hardware.
 
+* **Know interrupts from MCUs and want to see how Linux does them?**
+  [`interrupts-on-linux/`](interrupts-on-linux/README.md) follows a UART
+  interrupt from the hardware line through the vector table and the kernel to
+  the driver and your program, with links to every source line. It also
+  covers what may run where, GPIO and DMA interrupts, latency, and tracing it
+  live, and ends with a small interrupt handler to build and load yourself.
+
 * **Want to add an I2C sensor all the way to Redfish and the web UI?**
   [`hook-up-the-am13e230-pmbus-sensor.md`](hook-up-the-am13e230-pmbus-sensor.md)
   wires the AM13E230 PMBus temperature sensor to I2C2, builds a small driver

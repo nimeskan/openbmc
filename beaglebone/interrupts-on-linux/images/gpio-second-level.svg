@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 520" font-family="Helvetica, Arial, sans-serif">
+<title>A GPIO interrupt goes through two controllers</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1100" height="520" fill="#fff"/>
+<text x="30" y="40" font-size="23" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">A GPIO pin has two interrupt controllers in a row</text>
+<text x="30" y="64" font-size="13.5" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">Example: pin P9_12, which is GPIO1_28.</text>
+<rect x="30" y="80" width="18" height="14" rx="3" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="55" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">hardware</text>
+<rect x="134" y="80" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="159" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">first dispatch (INTC)</text>
+<rect x="329" y="80" width="18" height="14" rx="3" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="354" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">second dispatch (GPIO controller)</text>
+<rect x="608" y="80" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="633" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">your handler</text>
+<rect x="30" y="120" width="190" height="42" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="125.0" y="146.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO1_0</text>
+<path d="M220,141 L268,141" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="30" y="176" width="190" height="42" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="125.0" y="202.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">...</text>
+<path d="M220,197 L268,197" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="30" y="232" width="190" height="42" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="125.0" y="258.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO1_28 = P9_12</text>
+<path d="M220,253 L268,253" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="30" y="288" width="190" height="42" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="125.0" y="314.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">...</text>
+<path d="M220,309 L268,309" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="30" y="344" width="190" height="42" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="125.0" y="370.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO1_31</text>
+<path d="M220,365 L268,365" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="270" y="120" width="180" height="266" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="360.0" y="195.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">GPIO1 controller</text>
+<text x="360.0" y="213.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">4804c000.gpio</text>
+<text x="360.0" y="231.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve"></text>
+<text x="360.0" y="249.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">32 pins in,</text>
+<text x="360.0" y="267.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">one interrupt out</text>
+<text x="360.0" y="285.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve"></text>
+<text x="360.0" y="303.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">status register says</text>
+<text x="360.0" y="321.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">which pin</text>
+<path d="M450,253 L508,253" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="479" y="240" font-size="14" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">98</text>
+<rect x="510" y="120" width="130" height="266" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="575.0" y="213.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">INTC</text>
+<text x="575.0" y="231.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">128 inputs in,</text>
+<text x="575.0" y="249.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">one IRQ out</text>
+<text x="575.0" y="267.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve"></text>
+<text x="575.0" y="285.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">INTC_SIR says</text>
+<text x="575.0" y="303.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">which input</text>
+<path d="M640,160 L698,160" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<text x="669" y="147" font-size="14" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">IRQ</text>
+<rect x="700" y="128" width="370" height="64" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="885.0" y="156.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">omap_intc_handle_irq()</text>
+<text x="885.0" y="174.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">INTC domain: 98 -&gt; the GPIO driver&#x27;s handler</text>
+<path d="M885,192 L885,224" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="226" width="370" height="82" rx="8" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="885.0" y="254.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">omap_gpio_irq_handler()</text>
+<text x="885.0" y="272.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reads GPIO1&#x27;s status register: bit 28</text>
+<text x="885.0" y="290.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">GPIO1&#x27;s own domain: 28 -&gt; your handler</text>
+<path d="M885,308 L885,340" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="342" width="370" height="62" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="885.0" y="360.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">your handler</text>
+<text x="885.0" y="378.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">gets its own Linux interrupt number,</text>
+<text x="885.0" y="396.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">as if the pin had its own wire</text>
+<text x="30" y="452" font-size="13.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">In /proc/interrupts both levels show up: a line for INTC input 98, and a line for pin 28 of 4804c000.gpio.</text>
+<text x="30" y="474" font-size="13.5" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">Both handlers run with interrupts off, one inside the other.</text>
+</svg>

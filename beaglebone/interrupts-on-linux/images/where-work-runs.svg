@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 560" font-family="Helvetica, Arial, sans-serif">
+<title>The places your code can run after an interrupt</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1150" height="560" fill="#fff"/>
+<text x="30" y="40" font-size="23" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">Where the work can run</text>
+<text x="30" y="64" font-size="13.5" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">From most urgent (left) to least urgent (right). Move work as far right as its deadline allows.</text>
+<rect x="30" y="100" width="200" height="60" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="130.0" y="126.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Hard handler</text>
+<text x="130.0" y="144.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">request_irq()</text>
+<rect x="30" y="180" width="200" height="124" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="130.0" y="211.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Rules</text>
+<text x="130.0" y="229.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts off</text>
+<text x="130.0" y="247.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">may not sleep</text>
+<text x="130.0" y="265.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">nothing can</text>
+<text x="130.0" y="283.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupt it</text>
+<rect x="30" y="324" width="200" height="80" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="130.0" y="351.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Example</text>
+<text x="130.0" y="369.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">omap8250_irq:</text>
+<text x="130.0" y="387.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">empty the FIFO</text>
+<rect x="252" y="100" width="200" height="60" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="352.0" y="126.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Softirq / tasklet</text>
+<text x="352.0" y="144.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">tasklet_schedule()</text>
+<path d="M230,130 L250,130" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="252" y="180" width="200" height="124" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="352.0" y="211.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Rules</text>
+<text x="352.0" y="229.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts on</text>
+<text x="352.0" y="247.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">may not sleep</text>
+<text x="352.0" y="265.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">runs right after</text>
+<text x="352.0" y="283.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">the hard handler</text>
+<rect x="252" y="324" width="200" height="80" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="352.0" y="351.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Example</text>
+<text x="352.0" y="369.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">DMA-complete</text>
+<text x="352.0" y="387.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">callback</text>
+<rect x="474" y="100" width="200" height="60" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="574.0" y="126.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Threaded handler</text>
+<text x="574.0" y="144.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">request_threaded_irq()</text>
+<path d="M452,130 L472,130" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="474" y="180" width="200" height="124" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="574.0" y="211.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Rules</text>
+<text x="574.0" y="229.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts on</text>
+<text x="574.0" y="247.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">may sleep</text>
+<text x="574.0" y="265.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">real-time thread,</text>
+<text x="574.0" y="283.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">priority 50</text>
+<rect x="474" y="324" width="200" height="80" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="574.0" y="351.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Example</text>
+<text x="574.0" y="369.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">I2C/SPI chips with</text>
+<text x="574.0" y="387.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">an interrupt pin</text>
+<rect x="696" y="100" width="200" height="60" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="796.0" y="126.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Work item</text>
+<text x="796.0" y="144.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">schedule_work()</text>
+<path d="M674,130 L694,130" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="696" y="180" width="200" height="124" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="796.0" y="211.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Rules</text>
+<text x="796.0" y="229.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts on</text>
+<text x="796.0" y="247.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">may sleep</text>
+<text x="796.0" y="265.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">normal-priority</text>
+<text x="796.0" y="283.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">kworker thread</text>
+<rect x="696" y="324" width="200" height="80" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="796.0" y="351.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Example</text>
+<text x="796.0" y="369.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">UART: bytes to</text>
+<text x="796.0" y="387.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">the terminal layer</text>
+<rect x="918" y="100" width="200" height="60" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="1018.0" y="126.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Your program</text>
+<text x="1018.0" y="144.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">read(), poll()</text>
+<path d="M896,130 L916,130" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="918" y="180" width="200" height="124" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="1018.0" y="211.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Rules</text>
+<text x="1018.0" y="229.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts on</text>
+<text x="1018.0" y="247.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">may sleep</text>
+<text x="1018.0" y="265.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">any priority</text>
+<text x="1018.0" y="283.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">you give it</text>
+<rect x="918" y="324" width="200" height="80" rx="8" fill="#e8f1fd" stroke="#3a73c9" stroke-width="2"/>
+<text x="1018.0" y="351.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">Example</text>
+<text x="1018.0" y="369.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">a daemon waiting</text>
+<text x="1018.0" y="387.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">in read()</text>
+<text x="30" y="448" font-size="14" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">MCU:</text>
+<text x="130" y="448" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">ISR</text>
+<text x="130" y="465" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve"></text>
+<text x="352" y="448" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">PendSV-style</text>
+<text x="352" y="465" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">deferred handler</text>
+<text x="574" y="448" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">high-priority</text>
+<text x="574" y="465" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">RTOS task</text>
+<text x="796" y="448" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">low-priority</text>
+<text x="796" y="465" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">RTOS task</text>
+<text x="1018" y="448" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">the code after</text>
+<text x="1018" y="465" font-size="13" font-weight="normal" fill="#333" text-anchor="middle" xml:space="preserve">the flag check</text>
+<rect x="30" y="495" width="422" height="26" rx="4" fill="#fdeaea" stroke="#c94a4a" stroke-width="1.5"/>
+<text x="241" y="513" font-size="13" font-weight="normal" fill="#222" text-anchor="middle" xml:space="preserve">no waiting: no mutex, no msleep, no I2C transfer</text>
+<rect x="474" y="495" width="644" height="26" rx="4" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="1.5"/>
+<text x="796" y="513" font-size="13" font-weight="normal" fill="#222" text-anchor="middle" xml:space="preserve">waiting is fine</text>
+</svg>

@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 640" font-family="Helvetica, Arial, sans-serif">
+<title>How the handler gets connected at boot</title>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#555"/></marker></defs>
+<rect width="1150" height="640" fill="#fff"/>
+<text x="30" y="40" font-size="23" font-weight="bold" fill="#222" text-anchor="start" xml:space="preserve">How the UART driver&#x27;s handler gets into the table</text>
+<text x="30" y="64" font-size="13.5" font-weight="normal" fill="#555" text-anchor="start" xml:space="preserve">All of this happens once, before the first interrupt.</text>
+<rect x="30" y="80" width="18" height="14" rx="3" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="55" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">device tree (describes the hardware)</text>
+<rect x="330" y="80" width="18" height="14" rx="3" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="355" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">kernel</text>
+<rect x="420" y="80" width="18" height="14" rx="3" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="445" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">UART driver</text>
+<rect x="545" y="80" width="18" height="14" rx="3" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="570" y="92" font-size="13" font-weight="normal" fill="#333" text-anchor="start" xml:space="preserve">data in memory</text>
+<rect x="30" y="120" width="330" height="78" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="195.0" y="146.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">intc: interrupt-controller@48200000</text>
+<text x="195.0" y="164.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">compatible = &quot;ti,am33xx-intc&quot;</text>
+<text x="195.0" y="182.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">reg = &lt;0x48200000 0x1000&gt;</text>
+<rect x="30" y="360" width="330" height="78" rx="8" fill="#fdeaea" stroke="#c94a4a" stroke-width="2"/>
+<text x="195.0" y="386.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">uart0: serial@0</text>
+<text x="195.0" y="404.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">compatible = &quot;ti,am3352-uart&quot;</text>
+<text x="195.0" y="422.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts = &lt;72&gt;</text>
+<rect x="410" y="120" width="330" height="78" rx="8" fill="#eef2f7" stroke="#5b6b80" stroke-width="2"/>
+<text x="575.0" y="146.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">1. intc_of_init()</text>
+<text x="575.0" y="164.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">resets the INTC, creates its irq domain,</text>
+<text x="575.0" y="182.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">set_handle_irq(omap_intc_handle_irq)</text>
+<path d="M360,159 L408,159" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="410" y="260" width="330" height="60" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="575.0" y="286.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">2. omap8250_probe() gets the number</text>
+<text x="575.0" y="304.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">platform_get_irq(): 72 -&gt; Linux number</text>
+<rect x="410" y="380" width="330" height="78" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="575.0" y="406.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">3. omap8250_probe() registers</text>
+<text x="575.0" y="424.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">devm_request_irq(irq, omap8250_irq, 0,</text>
+<text x="575.0" y="442.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">&quot;44e09000.serial&quot;, priv)</text>
+<path d="M360,390 L385,390 L385,290 L408,290" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M360,415 L408,415" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M575,320 L575,378" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="410" y="518" width="330" height="78" rx="8" fill="#e6f6ea" stroke="#2e9a4b" stroke-width="2"/>
+<text x="575.0" y="544.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">4. omap_8250_startup()</text>
+<text x="575.0" y="562.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">when a program opens /dev/ttyS0:</text>
+<text x="575.0" y="580.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">UART_IER = receive + line errors, enable_irq()</text>
+<path d="M575,458 L575,516" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="800" y="120" width="320" height="78" rx="8" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="960.0" y="146.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">handle_arch_irq</text>
+<text x="960.0" y="164.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">= omap_intc_handle_irq</text>
+<text x="960.0" y="182.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">the one function the entry code calls</text>
+<path d="M740,159 L798,159" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="800" y="240" width="320" height="96" rx="8" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="960.0" y="266.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">irq domain of the INTC</text>
+<text x="960.0" y="284.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">hardware number -&gt; Linux number</text>
+<text x="960.0" y="302.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">72 -&gt; for example 27</text>
+<text x="960.0" y="320.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">41 -&gt; for example 52</text>
+<path d="M740,290 L798,290" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="800" y="380" width="320" height="130" rx="8" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="960.0" y="414.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">struct irq_desc (one per interrupt)</text>
+<text x="960.0" y="432.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">handle_irq = handle_level_irq</text>
+<text x="960.0" y="450.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">irq_data.chip = mask, unmask, ack</text>
+<text x="960.0" y="468.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">action -&gt; handler = omap8250_irq</text>
+<text x="960.0" y="486.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">action -&gt; dev_id = priv (this UART)</text>
+<path d="M960,336 L960,378" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<path d="M740,419 L798,419" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="800" y="540" width="320" height="56" rx="8" fill="#f3e8fd" stroke="#8a4ad1" stroke-width="2"/>
+<text x="960.0" y="564.0" font-size="14.5" font-weight="bold" fill="#222" text-anchor="middle" xml:space="preserve">INTC mask bit 72 cleared</text>
+<text x="960.0" y="582.0" font-size="12.5" font-weight="normal" fill="#444" text-anchor="middle" xml:space="preserve">interrupts can arrive from now on</text>
+<path d="M740,568 L798,568" fill="none" stroke="#555" stroke-width="2" marker-end="url(#arr)"/>
+</svg>
